@@ -1233,9 +1233,10 @@ Text(
                 <p>
                   Creating accessible typography following
                   <strong>WCAG 2.2 AA</strong>
-                  standards for text scaling and readability. WCAG 2.2 was
-                  published October 2023 and is the current recommended
-                  standard.
+                  standards for text scaling and readability. WCAG 2.2 became
+                  a W3C Recommendation in October 2023 and was republished with
+                  errata on 12 December 2024 — that revision is the current
+                  version of the standard.
                   <a
                     href="https://www.w3.org/TR/WCAG22/"
                     target="_blank"
@@ -1306,6 +1307,17 @@ Text(
                       <strong>Disabled text</strong>
                       is exempt, but use sparingly — if content is important
                       enough to show, it should be readable
+                    </li>
+                    <li>
+                      <strong>Incidental text</strong>
+                      is exempt — decorative text, text that is not visible to
+                      anyone, and text that is part of a picture containing
+                      other significant visual content
+                    </li>
+                    <li>
+                      <strong>Logotypes</strong>
+                      are exempt — text that is part of a brand name or logo
+                      has no minimum contrast requirement
                     </li>
                     <li>
                       <strong>Dynamic Type interaction:</strong>
@@ -1527,8 +1539,9 @@ Text(
                   <p class="requirement-spec">
                     <strong>
                       The size of the target for pointer inputs is at least
-                      24×24 CSS pixels, except where spacing is sufficient or
-                      the target is inline text.
+                      24×24 CSS pixels, except for the five exceptions the
+                      criterion defines: Spacing, Equivalent, Inline, User
+                      Agent Control, and Essential.
                     </strong>
                   </p>
                   <div class="requirement-plain">
@@ -1544,6 +1557,37 @@ Text(
                       area — test at AX5 and 2.0x scale.
                     </p>
                   </div>
+                </div>
+                <div class="subsection">
+                  <h4>The five exceptions</h4>
+                  <ul>
+                    <li>
+                      <strong>Spacing:</strong>
+                      an undersized target passes if a 24px-diameter circle
+                      centred on it does not intersect another target's circle
+                    </li>
+                    <li>
+                      <strong>Equivalent:</strong>
+                      the same function is available from another control on
+                      the same screen that does meet 24×24
+                    </li>
+                    <li>
+                      <strong>Inline:</strong>
+                      the target sits in a sentence, or its size is constrained
+                      by the line-height of surrounding non-target text
+                    </li>
+                    <li>
+                      <strong>User Agent Control:</strong>
+                      the size is determined by the platform and not modified
+                      by the author — this covers most stock iOS and Android
+                      controls you do not restyle
+                    </li>
+                    <li>
+                      <strong>Essential:</strong>
+                      a particular presentation of the target is essential, or
+                      legally required, for the information being conveyed
+                    </li>
+                  </ul>
                 </div>
                 <div class="subsection">
                   <h4>Why this matters for typography</h4>
@@ -2255,9 +2299,14 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                   <p>
                     The W3C Mobile Accessibility Task Force (MATF) has been
                     working to clarify how WCAG applies to native mobile apps.
-                    <strong>WCAG 2.2 was published October 2023</strong>
-                    and is the current recommended standard, superseding WCAG
-                    2.1. The MATF publishes
+                    <strong>
+                      WCAG 2.2 was published October 2023 and republished with
+                      errata on 12 December 2024
+                    </strong>
+                    — that revision is the current standard. It does not
+                    deprecate or supersede WCAG 2.0 or 2.1, which remain W3C
+                    Recommendations, but W3C advises using the most current
+                    version. The MATF publishes
                     <a
                       href="https://www.w3.org/TR/wcag2mobile-22/"
                       target="_blank"
@@ -2315,8 +2364,8 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                       margin-top: 1rem;
                     "
                   >
-                    Last reviewed against WCAG 2.2 (October 2023), iOS 18, and
-                    Android 14. WCAG2Mobile is a W3C Group Draft Note (published
+                    Last reviewed against WCAG 2.2 (republished 12 December
+                    2024), iOS 18, and Android 14. WCAG2Mobile is a W3C Group Draft Note (published
                     6 May 2025) — informative guidance only, not a normative
                     standard.
                   </p>

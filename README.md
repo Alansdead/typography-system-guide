@@ -11,7 +11,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 - Complete iOS type scale with specs for all 12 Dynamic Type sizes (xSmall → AX5), including Larger Accessibility Sizes
 - Material Design 3 typography for Android with real measured values for Android 14's non-linear font scaling (up to 2.0x)
 - Interactive Dynamic Type demo (iOS) and Font Scaling demo (Android) with live preview across all sizes
-- WCAG 2.2 AA accessibility coverage: SC 1.4.3 Contrast, 1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing, and SC 2.5.8 Target Size (Minimum)
+- WCAG 2.2 AA accessibility coverage (checked against the 12 December 2024 republication, the current version): SC 1.4.3 Contrast, 1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing, and SC 2.5.8 Target Size (Minimum) — including all five Target Size exceptions
 - Implementation code samples for UIKit, SwiftUI, Android XML, and Jetpack Compose
 - Sticky table of contents sidebar with scroll-aware highlighting
 - Sticky tab navigation, back-to-top button, and in-page search

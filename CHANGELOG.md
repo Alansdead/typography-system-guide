@@ -2,6 +2,20 @@
 
 ---
 
+## [2026-09-22]
+
+**WCAG currency pass — verified against the live W3C specs**
+
+- Confirmed WCAG 2.2 is still the newest released version: W3C Recommendation, republished 12 December 2024. WCAG 3.0 remains a W3C Working Draft (latest 10 September 2026), so there is nothing newer to target.
+- Confirmed WCAG2Mobile is still a W3C Group Draft Note published 6 May 2025 — the existing label and caveat were already correct.
+- Updated the WCAG 2.2 publication date in three places (accessibility intro card, MATF section, review footnote) from "October 2023" to note the 12 December 2024 republication. That errata release was not purely editorial: it modified the definitions of *single pointer*, *used in an unusual or restricted way*, *motion animation*, and *programmatically determined*, and reformatted Target Size (Minimum) — one of the criteria this guide covers.
+- Corrected the MATF section's claim that WCAG 2.2 supersedes WCAG 2.1. The spec states the opposite: publishing 2.2 "does not deprecate or supersede WCAG 2.0 or WCAG 2.1", both of which remain W3C Recommendations. W3C advises using the most current version rather than treating older ones as withdrawn.
+- **SC 2.5.8** — the requirement previously named two exceptions ("spacing is sufficient or the target is inline text"). The criterion defines five. Added a "The five exceptions" subsection covering Spacing, Equivalent, Inline, User Agent Control, and Essential. User Agent Control matters most on mobile: stock iOS and Android controls the author does not restyle are exempt.
+- **SC 1.4.3** — added the two missing exceptions alongside the existing disabled-text note: incidental text (decorative, not visible, or part of a picture with other significant content) and logotypes.
+- All 20 external links verified as resolving.
+
+---
+
 ## [2026-06-22]
 
 **JavaScript (script.js) — full rewrite for clarity and correctness**
