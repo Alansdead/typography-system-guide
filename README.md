@@ -12,6 +12,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 - Material Design 3 typography for Android with the non-linear font scaling values from the Android 14, 15 and 16 source (up to 2.0x)
 - Interactive Dynamic Type demo (iOS) and Font Scaling demo (Android) with live preview across all sizes
 - WCAG 2.2 AA accessibility coverage (checked against the 12 December 2024 republication, the current version): SC 1.4.3 Contrast, 1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing, and SC 2.5.8 Target Size (Minimum) — including all five Target Size exceptions
+- Component playground on each platform tab: one screen built two ways, with a list of what breaks at each text size
+- Non-linear scaling chart and a gallery of real failures at maximum text size, each with its WCAG criterion and fix
 - Implementation code samples for UIKit, SwiftUI, Android XML, and Jetpack Compose
 - Sticky table of contents sidebar with scroll-aware highlighting
 - Sticky tab navigation, back-to-top button, and in-page search
@@ -46,6 +48,7 @@ This guide is built to practice what it preaches:
 - No skipped heading levels (h1 → h2 → h3 → h4 → h5 → h6)
 - `type="button"` on all buttons to prevent accidental form submission
 - Skip-to-main-content link
+- No sideways page scroll at 320px wide, including with text at 200% or WCAG text spacing applied
 - `prefers-reduced-motion` respected for all animations
 - `prefers-contrast: more` media query for high contrast mode
 

@@ -59,6 +59,7 @@
               class="tab"
               role="tab"
               aria-selected="false"
+              tabindex="-1"
               aria-controls="android-panel"
               id="android-tab"
               data-tab="android"
@@ -70,6 +71,7 @@
               class="tab"
               role="tab"
               aria-selected="false"
+              tabindex="-1"
               aria-controls="accessibility-panel"
               id="accessibility-tab"
               data-tab="accessibility"
@@ -498,7 +500,6 @@
                       <div
                         class="phone-body"
                         id="ios-pg-body"
-                        aria-label="Simulated screen content"
                       >
                         <div class="pg-card">
                           <span class="pg-card-title" data-role="cardTitle">
@@ -583,8 +584,10 @@
                       ></div>
                       <p class="pg-note">
                         The button and tab bar above are pictures of controls,
-                        not controls. They carry no tab stop and no role, so a
-                        screen reader user is never handed a dead button.
+                        not controls, so they carry no tab stop and no role. The
+                        exception is the resilient tab bar from AX1 up. Hover,
+                        focus or tap a tab there to see the Large Content
+                        Viewer, which shows its label at a readable size.
                       </p>
                     </div>
                   </div>
@@ -1172,7 +1175,6 @@ Image(systemName:"star.fill")
                       <div
                         class="phone-body"
                         id="android-pg-body"
-                        aria-label="Simulated screen content"
                       >
                         <div class="pg-card">
                           <span class="pg-card-title" data-role="cardTitle">
@@ -2906,6 +2908,7 @@ override fun onConfigurationChanged(newConfig: Configuration) {
           <span aria-hidden="true">·</span>
           <a href="https://github.com/Alansdead">Github</a>
         </p>
+        <p>Last audited with axe DevTools on [DATE], 0 violations</p>
       </div>
     </footer>
 

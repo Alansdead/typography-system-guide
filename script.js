@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupTabs(tocSync);
   setupPlayground('ios');
   setupPlayground('android');
+  setupScrollRegions();
   setupChecklist();
   setupSmoothScroll();
   setupSearch();
@@ -81,6 +82,9 @@ const PLAYGROUND_DATA = {
       subhead: [12, 13, 14, 15, 17, 19, 21, 25, 30, 36, 42, 49],
       caption2: [11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 40],
     },
+    // The iOS system tab bar keeps its labels at one size and offers the Large
+    // Content Viewer from AX1 up. The resilient screen does the same.
+    largeContentFrom: 7,
     guidance: { size: 44, unit: 'pt', label: 'Apple guidance, not WCAG' },
     roles: {
       topbar: 'headline', cardTitle: 'title3', cardBody: 'body', button: 'body',
@@ -146,8 +150,8 @@ function setupPlayground(platform) {
     {
       sel: '.pg-card',
       role: 'cardBody',
-      test: overflowsY,
-      say: () => 'The order card clips its own content: the text is now taller than the height the card was given.',
+      test: el => overflowsX(el) || overflowsY(el),
+      say: () => 'The order card clips its own content: the text no longer fits the size the card was given.',
     },
     {
       sel: '.pg-btn',
@@ -159,7 +163,7 @@ function setupPlayground(platform) {
       sel: '.pg-btn',
       role: 'button',
       test: el => el.clientHeight > 0 && overflowsX(el),
-      say: () => 'The button label is cut off, because the button is held to one line.',
+      say: () => 'The button label is cut off, because it has no room to wrap or grow.',
     },
     {
       sel: '.pg-row',
@@ -170,7 +174,7 @@ function setupPlayground(platform) {
     {
       sel: '.pg-tab-label',
       role: 'tabLabel',
-      test: overflowsX,
+      test: el => overflowsX(el) || el.offsetWidth > el.parentElement.clientWidth + 1,
       say: n => `${n} of 4 tab labels ${n === 1 ? 'is' : 'are'} truncated.`,
     },
     {
@@ -196,8 +200,11 @@ function setupPlayground(platform) {
   ];
 
   function applySizes(index) {
+    const systemTabs = data.largeContentFrom && phone.classList.contains('is-resilient');
     for (const el of roleEls) {
-      el.style.fontSize = `${sizeAt(data, el.dataset.role, index).toFixed(2)}px`;
+      const { role } = el.dataset;
+      const step = systemTabs && role === 'tabLabel' ? data.defaultIndex : index;
+      el.style.fontSize = `${sizeAt(data, role, step).toFixed(2)}px`;
     }
   }
 
@@ -225,6 +232,7 @@ function setupPlayground(platform) {
     return failsBy200.get(key);
   }
 
+  const largeContent = data.largeContentFrom ? setupLargeContent(phone) : null;
   let lastSignature = null;
 
   function render(findings) {
@@ -254,6 +262,7 @@ function setupPlayground(platform) {
     // involved, which keeps this correct even when the tab is not painting.
     const failing = checksFailingBy200(mode);
     applySizes(index);
+    largeContent?.enable(mode === 'resilient' && index >= data.largeContentFrom);
 
     const findings = [];
     for (const check of CHECKS) {
@@ -272,17 +281,10 @@ function setupPlayground(platform) {
       render(findings);
     }
 
-    // A scrollable box needs to be reachable by keyboard, but only while it
-    // can really be scrolled. The naive screen clips with overflow: hidden,
-    // where a tab stop would land on something the reader cannot move.
+    // The naive screen clips with overflow: hidden, where a tab stop would
+    // land on something the reader cannot move.
     const scrollable = /^(auto|scroll)$/.test(getComputedStyle(body).overflowY);
-    if (scrollable && overflowsY(body)) {
-      body.setAttribute('role', 'region');
-      body.setAttribute('tabindex', '0');
-    } else {
-      body.removeAttribute('role');
-      body.removeAttribute('tabindex');
-    }
+    setScrollRegion(body, scrollable && overflowsY(body), 'Simulated screen content');
   }
 
   slider.addEventListener('input', update);
@@ -304,6 +306,86 @@ function setupPlayground(platform) {
   update();
 }
 
+// Simulates the iOS Large Content Viewer. A tab shows its large label on hover,
+// focus or tap. Per SC 1.4.13 the label stays while the pointer is anywhere on
+// the phone, and Escape dismisses it.
+function setupLargeContent(phone) {
+  const tabs = $$('.pg-tab', phone);
+  const viewer = document.createElement('div');
+  viewer.className = 'pg-large-content';
+  viewer.setAttribute('aria-hidden', 'true');
+  viewer.hidden = true;
+  phone.append(viewer);
+
+  let enabled = false;
+  const hide = () => { viewer.hidden = true; };
+  const show = tab => {
+    if (!enabled) return;
+    const label = document.createElement('span');
+    label.textContent = $('.pg-tab-label', tab).textContent;
+    viewer.replaceChildren($('.pg-tab-icon', tab).cloneNode(true), label);
+    viewer.hidden = false;
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener('mouseenter', () => show(tab));
+    tab.addEventListener('focus', () => show(tab));
+    tab.addEventListener('blur', hide);
+    tab.addEventListener('click', () => show(tab));
+    tab.addEventListener('keydown', e => {
+      if (!enabled || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      show(tab);
+    });
+  });
+  phone.addEventListener('mouseleave', hide);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+
+  return {
+    enable(on) {
+      if (on === enabled) return;
+      enabled = on;
+      if (!on) hide();
+      tabs.forEach(tab => {
+        if (on) {
+          tab.setAttribute('role', 'button');
+          tab.setAttribute('tabindex', '0');
+        } else {
+          tab.removeAttribute('role');
+          tab.removeAttribute('tabindex');
+        }
+      });
+    },
+  };
+}
+
+// A scrollable box needs to be reachable by keyboard, but only while it can
+// really be scrolled. Otherwise it is a tab stop that does nothing.
+function setScrollRegion(el, on, label) {
+  if (on) {
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', label);
+    el.setAttribute('tabindex', '0');
+  } else {
+    el.removeAttribute('role');
+    el.removeAttribute('aria-label');
+    el.removeAttribute('tabindex');
+  }
+}
+
+function setupScrollRegions() {
+  if (!('ResizeObserver' in window)) return;
+
+  $$('.scaling-table-container').forEach(box => {
+    const label = $('caption', box).textContent.trim().replace(/\s+/g, ' ');
+    const observer = new ResizeObserver(() => {
+      setScrollRegion(box, box.scrollWidth > box.clientWidth + 1, label);
+    });
+    observer.observe(box);
+    observer.observe($('table', box));
+  });
+}
+
 function setupChecklist() {
   $$('.checklist-item input[type="checkbox"]').forEach(box => {
     box.addEventListener('change', () => {
@@ -314,6 +396,8 @@ function setupChecklist() {
   });
 }
 
+// No behavior option here on purpose. The stylesheet sets smooth scrolling and
+// turns it off for reduced motion, and passing one in script would override it.
 function setupSmoothScroll() {
   $$('a[href^="#"]').forEach(link => {
     link.addEventListener('click', e => {
@@ -324,7 +408,7 @@ function setupSmoothScroll() {
       if (!target) return;
 
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ block: 'start' });
 
       if (target.tabIndex < 0) target.tabIndex = -1;
       target.focus({ preventScroll: true });
@@ -399,7 +483,7 @@ function setupSearch() {
         hits++;
       });
 
-    $('.search-highlight')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('.search-highlight')?.scrollIntoView({ block: 'center' });
     count.textContent = hits ? `${hits} match${hits === 1 ? '' : 'es'}` : 'No matches';
   }
 
@@ -426,7 +510,7 @@ function setupBackToTop() {
     btn.classList.toggle('visible', window.scrollY > 2000);
   }, { passive: true });
 
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  btn.addEventListener('click', () => window.scrollTo({ top: 0 }));
 }
 
 function setupScrollReveal() {

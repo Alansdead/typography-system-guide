@@ -209,9 +209,11 @@
   padding: 0;
 }
 
+/* The padding keeps anything scrolled or tabbed to clear of the sticky tabs. */
 html {
   font-size: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -221,6 +223,7 @@ body {
   background-color: var(--color-bg-primary);
   transition: var(--transition);
   min-height: 100vh;
+  overflow-wrap: anywhere;
 }
 
 /* ------------------------------------------------------------------ *
@@ -298,7 +301,7 @@ a:focus-visible {
 
 .skip-link {
   position: absolute;
-  top: -60px;
+  top: -12rem;
   left: var(--space-4);
   background: var(--color-primary);
   color: var(--color-on-accent);
@@ -319,6 +322,10 @@ a:focus-visible {
 .keyboard-nav *:focus {
   outline: 2px solid var(--color-border-focus) !important;
   outline-offset: 3px !important;
+}
+
+.keyboard-nav .phone *:focus {
+  outline-offset: -3px !important;
 }
 
 .container {
@@ -504,7 +511,6 @@ a:focus-visible {
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-primary);
-  overflow-wrap: break-word;
 }
 
 .type-specs {
@@ -514,6 +520,7 @@ a:focus-visible {
 
 .spec {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   font-size: 0.8125rem;
@@ -891,6 +898,8 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   padding: 0.45rem 0.875rem;
   background: var(--color-bg-code-header);
   border-bottom: 1px solid var(--wash-line);
@@ -924,6 +933,7 @@ a:focus-visible {
   border: 1px solid var(--color-code-edge);
   border-radius: var(--radius-sm);
   padding: 0.18rem 0.65rem;
+  min-block-size: 24px;
   cursor: pointer;
   transition: var(--transition);
 }
@@ -1096,6 +1106,7 @@ a:focus-visible {
 }
 
 .scaling-table {
+  overflow-wrap: normal;
   width: 100%;
   border-collapse: collapse;
   background: var(--color-bg-elevated);
@@ -1331,9 +1342,9 @@ a:focus-visible {
 .checklist-item input[type="checkbox"] {
   margin: 0;
   cursor: pointer;
-  width: 16px;
-  height: 16px;
-  min-width: 16px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
   -webkit-appearance: none;
   appearance: none;
   border: 1.5px solid var(--color-border-strong);
@@ -1357,7 +1368,7 @@ a:focus-visible {
   left: 50%;
   transform: translate(-50%, -50%);
   color: var(--color-on-accent);
-  font-size: 11px;
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -1372,7 +1383,6 @@ a:focus-visible {
   padding: 0.1em 0.4em;
   border-radius: var(--radius-sm);
   color: var(--color-primary);
-  word-break: break-all;
 }
 
 .best-practices-grid {
@@ -1874,6 +1884,11 @@ h3 > a[target="_blank"]:hover {
   color: var(--color-text-tertiary);
 }
 
+.search-input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
 .search-input:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-primary-glow);
@@ -1949,7 +1964,7 @@ h3 > a[target="_blank"]:hover {
 }
 
 .section-anchor {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 0;
 }
 
 .main .container {
@@ -2267,9 +2282,12 @@ h3 > a[target="_blank"]:hover {
 
 @media (max-width: 768px) {
   .tabs {
+    flex-wrap: wrap;
     overflow-x: visible;
   }
   .tab {
+    flex: 1 1 5.5rem;
+    padding-inline: var(--space-1);
     white-space: normal;
     line-height: 1.25;
     min-height: 44px;
@@ -2284,6 +2302,24 @@ h3 > a[target="_blank"]:hover {
 
   .copy-btn {
     padding: 0.4rem 0.85rem;
+  }
+}
+
+/* Sticky tabs would cover most of a very small or heavily zoomed screen. */
+@media (max-width: 20rem), (max-height: 30rem) {
+  html {
+    scroll-padding-top: var(--space-4);
+  }
+  .tabs-wrapper {
+    position: static;
+  }
+}
+
+/* Reached only when browser text is enlarged on a narrow screen, where the
+   longest word of the title needs the full width to stay on one line. */
+@media (max-width: 15rem) {
+  .header .container {
+    padding-inline: var(--space-1);
   }
 }
 
@@ -2434,6 +2470,8 @@ h3 > a[target="_blank"]:hover {
 /* ---- the simulated screen ---- */
 
 .phone {
+  position: relative;
+  overflow-wrap: normal;
   inline-size: 320px;
   max-inline-size: 100%;
   block-size: 520px;
@@ -2643,6 +2681,8 @@ h3 > a[target="_blank"]:hover {
 
 .phone.is-resilient .pg-card {
   block-size: auto;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .phone.is-resilient .pg-card-body {
@@ -2681,6 +2721,46 @@ h3 > a[target="_blank"]:hover {
 .phone.is-resilient .phone-tabbar {
   block-size: auto;
   min-block-size: 58px;
+  flex-wrap: wrap;
+}
+
+/* Each tab is as wide as its label needs, and the bar takes a second row
+   when four of them no longer fit in one. */
+.phone.is-resilient .pg-tab {
+  flex: 1 1 auto;
+  padding-inline: 2px;
+}
+
+/* Drawn inside, because the tab bar would clip a ring drawn outside. */
+.pg-tab:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.pg-large-content {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-6);
+  font-size: 40px;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-ambient-lg);
+}
+
+.pg-large-content[hidden] {
+  display: none;
+}
+
+.pg-large-content .pg-tab-icon {
+  inline-size: 72px;
+  block-size: 72px;
 }
 
 .playground[data-platform="android"] .phone.is-resilient .pg-btn,

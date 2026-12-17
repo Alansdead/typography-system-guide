@@ -4,6 +4,17 @@
 
 ## [4.0, unreleased]
 
+**Accessibility audit of this page**
+
+- At 320px wide, the page scrolled sideways with text at 200% (SC 1.4.4) and with WCAG text spacing applied (SC 1.4.12). Both now fit, on every tab.
+- The tab strip wraps its labels, and stops being sticky on very small or heavily zoomed screens, where it would cover the content.
+- The scaling tables can be scrolled by keyboard, and are only a Tab stop while they scroll.
+- Only the selected page tab is a Tab stop from the first load. Before, all three were until one was chosen.
+- Scrolling to a section, a search result or the top of the page now respects reduced motion.
+- Copy buttons and checkboxes are at least 24px, and the search field has a clear focus ring.
+- Playground: the iOS resilient tab bar now keeps its label size and shows the Large Content Viewer from AX1 up, like the system tab bar. Two kinds of clipping that the results panel missed are now detected and fixed.
+- Added a "Last audited" line to the footer.
+
 **Failure gallery**
 
 - New section, "Real failures at maximum text size": six cards, each with the WCAG criterion it can fail and the fix. The images in `assets/failures/` are placeholders.
