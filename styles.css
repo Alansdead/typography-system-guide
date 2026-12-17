@@ -329,7 +329,7 @@ a:focus-visible {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -532,7 +532,7 @@ a:focus-visible {
 
 .ios-large-title {
   font-size: 2.125rem;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.2;
 }
 .ios-title-1 {
@@ -730,7 +730,7 @@ a:focus-visible {
   font-weight: 400;
 }
 
-#android-panel .section code {
+#android-panel .section :not(pre) > code {
   color: var(--color-secondary);
   background: var(--color-secondary-subtle);
 }
@@ -1025,7 +1025,7 @@ a:focus-visible {
 
 .compliance-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-8);
 }
@@ -1198,7 +1198,7 @@ a:focus-visible {
 
 .testing-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
@@ -1249,7 +1249,7 @@ a:focus-visible {
 
 .issues-checklist {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
@@ -1290,7 +1290,7 @@ a:focus-visible {
 
 .checklist-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
 }
 
@@ -1377,7 +1377,7 @@ a:focus-visible {
 
 .best-practices-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: var(--space-5);
 }
 
@@ -2603,7 +2603,7 @@ h3 > a[target="_blank"]:hover {
 }
 
 /* The button is allowed to be crushed by the card's fixed height, which is
-   how a call to action quietly drops under the minimum target size. */
+   how a call to action quietly disappears from the screen. */
 .phone.is-naive .pg-btn {
   block-size: 44px;
   flex: 0 1 auto;
@@ -2758,4 +2758,175 @@ h3 > a[target="_blank"]:hover {
   margin-top: var(--space-4);
   font-size: var(--fs-xs);
   color: var(--color-text-tertiary);
+}
+
+/* ------------------------------------------------------------------ *
+ * Scaling chart and methodology
+ * ------------------------------------------------------------------ */
+
+.chart-figure {
+  margin: var(--space-6) 0;
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.scaling-chart {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.chart-figure figcaption {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+.ch-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.ch-grid-x {
+  opacity: 0.5;
+}
+
+.ch-axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.ch-ref {
+  stroke: var(--color-text-tertiary);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.ch-ref-label {
+  fill: var(--color-text-tertiary);
+  font-size: 13px;
+  text-anchor: end;
+}
+
+.ch-tick {
+  fill: var(--color-text-tertiary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-tick-y {
+  text-anchor: end;
+}
+
+.ch-tick-x {
+  text-anchor: middle;
+}
+
+.ch-axis-title {
+  fill: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ch-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch-dot {
+  stroke: var(--color-bg-card);
+  stroke-width: 2;
+}
+
+/* Each line is named where it sits, so the two series are never told apart
+   by colour alone. */
+.ch-series-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ch-callout {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+path.ch-ios {
+  stroke: var(--color-primary);
+}
+
+circle.ch-ios {
+  fill: var(--color-primary);
+}
+
+text.ch-ios {
+  fill: var(--color-primary);
+}
+
+path.ch-android {
+  stroke: var(--color-secondary);
+}
+
+circle.ch-android {
+  fill: var(--color-secondary);
+}
+
+text.ch-android {
+  fill: var(--color-secondary);
+}
+
+.methodology {
+  margin: var(--space-6) 0;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.methodology > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding: var(--space-3) var(--space-5);
+  font-weight: 650;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  border-radius: var(--radius-xl);
+}
+
+.methodology > summary:hover {
+  color: var(--color-primary);
+}
+
+.methodology[open] > summary {
+  border-bottom: 1px solid var(--color-border);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.methodology-body {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.methodology-body h4 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  letter-spacing: var(--tracking-snug);
+  color: var(--color-text-primary);
+}
+
+.methodology-body h4:first-child {
+  margin-top: 0;
+}
+
+.methodology-body p {
+  max-width: var(--measure);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
 }

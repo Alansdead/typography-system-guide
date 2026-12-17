@@ -2,6 +2,23 @@
 
 ---
 
+## [4.0, unreleased]
+
+**Accuracy pass: every WCAG claim and scaling figure rechecked against its source on 17 December 2026**
+
+- **iOS scaling table**: replaced with the sizes in Apple's Dynamic Type tables, now for all 11 text styles. Large Title at AX5 is 60pt (176%), not about 76pt (224%), so it does not reach 200%. Caption 1 is 43pt (358%), not about 38pt (317%). Title 1 is 58pt (207%), not about 60pt (214%). Body was right.
+- **Android scaling table**: replaced with the values in `FontScaleConverterFactory`, identical in Android 14, 15 and 16. 14sp reaches 186%, not 164%. 57sp reaches 109%, not 112%. 8sp and 12sp reach exactly 200%. The old figures were labelled as measured and did not match the platform.
+- **SC 1.4.3**: the large text threshold was given in iOS points. 18 point is 24 CSS pixels, so it is 24pt on iOS and 24sp on Android. Also removed the claim that enlarging text lowers the required ratio: WCAG judges the size as delivered.
+- **SC 1.4.4**: added the exception for captions and images of text. The "still considered compliant" claim for Android now cites WCAG2ICT (Group Note, 11 December 2025).
+- **SC 1.4.10**: added the 256 CSS pixel height condition, and the full exception.
+- **SC 1.4.12**: added the markup language scope and the language exception. It does not cover text that collides because it was enlarged, which is 1.4.4.
+- **SC 2.5.8**: the Spacing exception also requires the circle to stay clear of other targets, not only their circles. 44pt and 48dp are platform guidance, not the criterion.
+- **WCAG2Mobile**: the summary listed non-linear scaling data, platform API guidance and test steps that the document does not contain. Replaced with what it does say.
+- **This page's own accessibility**: the Accessibility tab scrolled sideways at 320px wide, and one Android code sample fell to 3.46:1 in the light theme. Both fixed.
+- Large Title is Regular weight in Apple's table, not Bold.
+
+---
+
 ## [2026-09-22]
 
 **WCAG currency pass — verified against the live W3C specs**

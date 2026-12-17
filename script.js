@@ -71,50 +71,57 @@ const PLAYGROUND_DATA = {
   ios: {
     steps: ['xSmall', 'Small', 'Medium', 'Large (Default)', 'xLarge', 'xxLarge',
       'xxxLarge', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'],
-    belowDefault: [0.8, 0.9, 0.95],
     defaultIndex: 3,
-    // Measured factors at AX5, matching the iOS table further down the page.
-    maxFactorByBase: { 12: 3.17, 17: 3.12, 28: 2.14, 34: 2.24 },
-    minTarget: 44,
-    targetUnit: 'pt',
-    roles: { topbar: 17, cardTitle: 20, cardBody: 17, button: 17, rowLabel: 17, rowMeta: 15, tabLabel: 10 },
+    // Point sizes per step, from the Dynamic Type tables in Apple's Human
+    // Interface Guidelines. One entry for each step above, in order.
+    styles: {
+      title3: [17, 18, 19, 20, 22, 24, 26, 31, 37, 43, 49, 55],
+      headline: [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53],
+      body: [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53],
+      subhead: [12, 13, 14, 15, 17, 19, 21, 25, 30, 36, 42, 49],
+      caption2: [11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 40],
+    },
+    guidance: { size: 44, unit: 'pt', label: 'Apple guidance, not WCAG' },
+    roles: {
+      topbar: 'headline', cardTitle: 'title3', cardBody: 'body', button: 'body',
+      rowLabel: 'body', rowMeta: 'subhead', tabLabel: 'caption2',
+    },
   },
   android: {
     steps: ['0.85x', '1.0x (Default)', '1.15x', '1.3x', '1.5x', '1.8x', '2.0x'],
     settings: [0.85, 1, 1.15, 1.3, 1.5, 1.8, 2],
     defaultIndex: 1,
-    // Measured factors at the 2.0x setting, matching the Android table.
-    maxFactorByBase: { 8: 2.1, 12: 1.75, 14: 1.64, 16: 1.56, 24: 1.42, 57: 1.12 },
-    minTarget: 48,
-    targetUnit: 'dp',
+    // Lookup tables from FontScaleConverterFactory in the Android source.
+    fromSp: [8, 10, 12, 14, 18, 20, 24, 30, 100],
+    toDp: {
+      1.15: [9.2, 11.5, 13.8, 16.4, 19.8, 21.8, 25.2, 30, 100],
+      1.3: [10.4, 13, 15.6, 18.8, 21.6, 23.6, 26.4, 30, 100],
+      1.5: [12, 15, 18, 22, 24, 26, 28, 30, 100],
+      1.8: [14.4, 18, 21.6, 24.4, 27.6, 30.8, 32.8, 34.8, 100],
+      2: [16, 20, 24, 26, 30, 34, 36, 38, 100],
+    },
+    guidance: { size: 48, unit: 'dp', label: 'Android guidance, not WCAG' },
     roles: { topbar: 22, cardTitle: 16, cardBody: 14, button: 14, rowLabel: 16, rowMeta: 12, tabLabel: 12 },
   },
 };
 
-// Platforms publish a factor for only a handful of base sizes. A base that
-// falls between two of them is interpolated rather than rounded to one.
-function factorAtMax(base, table) {
-  const bases = Object.keys(table).map(Number).sort((a, b) => a - b);
-  if (base <= bases[0]) return table[bases[0]];
-  if (base >= bases.at(-1)) return table[bases.at(-1)];
-  const upper = bases.find(b => b >= base);
-  const lower = bases[bases.indexOf(upper) - 1];
-  return table[lower] + (table[upper] - table[lower]) * ((base - lower) / (upper - lower));
-}
+// The curve is the whole point: every role looks up its own size, so nothing
+// here is a single page-wide multiplier. Android interpolates between the
+// published points the same way the platform does.
+function sizeAt(data, role, index) {
+  const base = data.roles[role];
+  if (data.styles) return data.styles[base][index];
 
-// The curve is the whole point: every role carries its own base size, so every
-// role gets its own factor. Nothing here is a single page-wide multiplier.
-function scaleFactor(data, base, index) {
-  const max = factorAtMax(base, data.maxFactorByBase);
+  const setting = data.settings[index];
+  const to = data.toDp[setting];
+  if (!to) return base * setting;
 
-  if (data.settings) {
-    const setting = data.settings[index];
-    return setting <= 1 ? setting : 1 + (max - 1) * (setting - 1);
-  }
-
-  if (index < data.defaultIndex) return data.belowDefault[index];
-  const span = data.steps.length - 1 - data.defaultIndex;
-  return 1 + (max - 1) * ((index - data.defaultIndex) / span);
+  const from = data.fromSp;
+  const upper = from.findIndex(sp => sp >= base);
+  if (from[upper] === base) return to[upper];
+  const lower = upper - 1;
+  const along = (base - from[lower]) / (from[upper] - from[lower]);
+  return to[lower] + (to[upper] - to[lower]) * along;
 }
 
 function setupPlayground(platform) {
@@ -129,64 +136,101 @@ function setupPlayground(platform) {
   const modes = $$(`input[name="${platform}-pg-mode"]`);
   const roleEls = $$('[data-role]', phone);
 
+  const isLaidOut = el => el.getClientRects().length > 0;
   const overflowsX = el => el.scrollWidth > el.clientWidth + 1;
   const overflowsY = el => el.scrollHeight > el.clientHeight + 1;
 
+  // Each check names the text it depends on, so a break can be placed on
+  // either side of the 200% that SC 1.4.4 covers.
   const CHECKS = [
     {
       sel: '.pg-card',
-      sc: '1.4.4 Resize Text',
+      role: 'cardBody',
       test: overflowsY,
       say: () => 'The order card clips its own content: the text is now taller than the height the card was given.',
     },
     {
       sel: '.pg-btn',
-      sc: '1.4.4 Resize Text',
-      test: overflowsX,
+      role: 'button',
+      test: el => isLaidOut(el) && el.clientHeight === 0,
+      say: () => 'The button is gone. The card has a fixed height, so the growing text squeezed it down to nothing.',
+    },
+    {
+      sel: '.pg-btn',
+      role: 'button',
+      test: el => el.clientHeight > 0 && overflowsX(el),
       say: () => 'The button label is cut off, because the button is held to one line.',
     },
     {
       sel: '.pg-row',
-      sc: '1.4.10 Reflow',
+      role: 'rowLabel',
       test: overflowsX,
-      say: n => `${n} of 3 list rows cut their text off at the edge of the row.`,
+      say: n => `${n} of 3 list rows ${n === 1 ? 'cuts its' : 'cut their'} text off at the edge of the row.`,
     },
     {
       sel: '.pg-tab-label',
-      sc: '1.4.4 Resize Text',
+      role: 'tabLabel',
       test: overflowsX,
-      say: n => `${n} of 4 tab labels are truncated.`,
-    },
-    {
-      sel: '.pg-btn, .pg-row, .pg-tab',
-      sc: '2.5.8 Target Size (Minimum)',
-      test: el => {
-        const box = el.getBoundingClientRect();
-        // A hidden panel reports every box as zero. Nothing there is a
-        // target yet, so there is nothing to measure.
-        if (!box.height && !box.width) return false;
-        return box.height < data.minTarget - 0.5;
-      },
-      say: n => `${n} ${n === 1 ? 'target is' : 'targets are'} now shorter than ${data.minTarget}${data.targetUnit}.`,
+      say: n => `${n} of 4 tab labels ${n === 1 ? 'is' : 'are'} truncated.`,
     },
     {
       sel: '[data-role]',
-      sc: '1.4.12 Text Spacing',
+      role: 'cardBody',
       test: el => {
         const cs = getComputedStyle(el);
         const lh = parseFloat(cs.lineHeight);
-        return Number.isFinite(lh) && lh < parseFloat(cs.fontSize);
+        // A single line has no neighbour to collide with.
+        return lh < parseFloat(cs.fontSize) && el.scrollHeight > lh * 1.5;
       },
-      say: n => `Line boxes overlap in ${n} ${n === 1 ? 'place' : 'places'}: the line height is pinned and the text has outgrown it.`,
+      say: n => `Lines of text collide in ${n} ${n === 1 ? 'place' : 'places'}: the line height is pinned and the text has outgrown it.`,
+    },
+    {
+      sel: '.pg-btn, .pg-row, .pg-tab',
+      label: data.guidance.label,
+      test: el => {
+        const { height } = el.getBoundingClientRect();
+        return height > 0 && height < data.guidance.size - 0.5;
+      },
+      say: n => `${n} ${n === 1 ? 'target is' : 'targets are'} shorter than the recommended ${data.guidance.size}${data.guidance.unit}.`,
     },
   ];
+
+  function applySizes(index) {
+    for (const el of roleEls) {
+      el.style.fontSize = `${sizeAt(data, el.dataset.role, index).toFixed(2)}px`;
+    }
+  }
+
+  const hitsFor = check => $$(check.sel, phone).filter(check.test);
+
+  // SC 1.4.4 asks for text up to 200%. iOS goes well past that, so a layout
+  // can break at AX5 and still meet the criterion. Walk the steps once per
+  // layout and note which checks already fail at 200% or less.
+  const failsBy200 = new Map();
+
+  function checksFailingBy200(mode) {
+    const key = `${mode}|${phone.clientWidth}`;
+    if (!failsBy200.has(key)) {
+      const failing = new Set();
+      data.steps.forEach((_, i) => {
+        applySizes(i);
+        CHECKS.forEach(check => {
+          if (!check.role) return;
+          const growth = sizeAt(data, check.role, i) / sizeAt(data, check.role, data.defaultIndex);
+          if (growth <= 2 && hitsFor(check).length) failing.add(check);
+        });
+      });
+      failsBy200.set(key, failing);
+    }
+    return failsBy200.get(key);
+  }
 
   let lastSignature = null;
 
   function render(findings) {
     if (!findings.length) {
       report.innerHTML =
-        '<p class="pg-clean">Nothing is clipped, truncated or overlapping, and every target still meets the minimum size.</p>';
+        '<p class="pg-clean">Nothing is clipped, truncated or overlapping, and every target is still at the recommended size.</p>';
       return;
     }
     report.innerHTML = `<ul class="pg-findings">${findings.map(f => `
@@ -205,18 +249,19 @@ function setupPlayground(platform) {
     phone.classList.toggle('is-naive', mode === 'naive');
     phone.classList.toggle('is-resilient', mode === 'resilient');
 
-    for (const el of roleEls) {
-      const base = data.roles[el.dataset.role];
-      if (base) el.style.fontSize = `${(base * scaleFactor(data, base, index)).toFixed(2)}px`;
-    }
+    // Reading a layout property forces the browser to flush layout, so the
+    // measurements are of the screen as it now stands. No frame callback is
+    // involved, which keeps this correct even when the tab is not painting.
+    const failing = checksFailingBy200(mode);
+    applySizes(index);
 
-    // Reading a layout property below forces the browser to flush layout, so
-    // the measurements are of the screen as it now stands. No frame callback
-    // is involved, which keeps this correct even when the tab is not painting.
     const findings = [];
     for (const check of CHECKS) {
-      const hits = $$(check.sel, phone).filter(check.test);
-      if (hits.length) findings.push({ sc: check.sc, text: check.say(hits.length) });
+      const hits = hitsFor(check);
+      if (!hits.length) continue;
+      const sc = check.label
+        || (failing.has(check) ? '1.4.4 Resize Text' : 'Past 200%, beyond what 1.4.4 covers');
+      findings.push({ sc, text: check.say(hits.length) });
     }
 
     // The panel is a live region. Rewriting it on every slider event would
