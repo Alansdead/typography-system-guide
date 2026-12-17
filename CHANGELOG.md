@@ -4,6 +4,11 @@
 
 ## [4.0, unreleased]
 
+**Failure gallery**
+
+- New section, "Real failures at maximum text size": six cards, each with the WCAG criterion it can fail and the fix. The images in `assets/failures/` are placeholders.
+- Fixed the dark theme's card shadow, which referred to itself and never drew.
+
 **Accuracy pass: every WCAG claim and scaling figure rechecked against its source on 17 December 2026**
 
 - **iOS scaling table**: replaced with the sizes in Apple's Dynamic Type tables, now for all 11 text styles. Large Title at AX5 is 60pt (176%), not about 76pt (224%), so it does not reach 200%. Caption 1 is 43pt (358%), not about 38pt (317%). Title 1 is 58pt (207%), not about 60pt (214%). Body was right.

@@ -132,7 +132,7 @@
     0 4px 6px -1px rgba(0, 0, 0, 0.36), 0 2px 4px -1px rgba(0, 0, 0, 0.28);
   --shadow-lg:
     0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
-  --shadow-ambient: var(--shadow-ambient);
+  --shadow-ambient: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
   --shadow-ambient-lg: 0 18px 44px -16px rgba(0, 0, 0, 0.72);
   --shadow-glow-blue: 0 0 0 1px var(--color-primary-glow);
   --shadow-glow-green: 0 0 0 1px var(--color-secondary-glow);
@@ -2929,4 +2929,54 @@ text.ch-android {
   max-width: var(--measure);
   color: var(--color-text-secondary);
   font-size: var(--fs-md);
+}
+
+/* ------------------------------------------------------------------ *
+ * Failure gallery
+ * ------------------------------------------------------------------ */
+
+.failure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.failure-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  min-inline-size: 0;
+}
+
+.failure-card figure {
+  margin: 0;
+}
+
+/* Contain, not cover: a screenshot of clipping must not be clipped here. */
+.failure-card img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.failure-card h4 {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.failure-card p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: break-word;
 }
