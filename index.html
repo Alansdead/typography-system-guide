@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A comprehensive, accessible typography guide for iOS and Android mobile apps"
+      content="How text scaling really behaves on iOS and Android, where layouts
+      break at maximum text size, and how to build so they do not."
     />
-    <title>Typography System Guide — iOS &amp; Android (V3.0)</title>
+    <title>Typography System Guide — iOS &amp; Android (V4.0)</title>
     <link rel="stylesheet" href="styles.css" />
     <link
       rel="stylesheet"
@@ -26,8 +27,14 @@
       <div class="container">
         <h1>Typography System Guide for iOS and Android</h1>
         <p class="subtitle">
-          Comprehensive guide for implementing accessible typography in mobile
-          apps – (V3.0)
+          Text scaling on mobile is not a single multiplier. At its maximum
+          setting, Android 14 grows a 14sp label by <strong>1.64x</strong> but
+          a 57sp headline by only <strong>1.12x</strong>. A screen that
+          survives a uniform 200% test can still break on a real device. This
+          guide shows where it breaks, and how to build so it does not.
+        </p>
+        <p class="subtitle-audience">
+          Written for product designers, mobile developers and QA. Version 4.0.
         </p>
       </div>
     </header>

@@ -341,19 +341,39 @@ a:focus-visible {
 }
 
 .header h1 {
-  font-size: 2.5rem;
+  font-size: var(--fs-display);
   font-weight: 700;
-  margin-bottom: var(--space-3);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--space-4);
   color: var(--color-text-primary);
 }
 
+/* The hero states the problem the guide exists to solve, so it reads as
+   body copy rather than a tagline: larger, lighter, and measured. */
 .subtitle {
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: var(--fs-lg);
   font-weight: 400;
-  color: var(--color-text-tertiary);
-  max-width: 560px;
+  line-height: var(--lh-relaxed);
+  color: var(--color-text-secondary);
+  max-width: 62ch;
   margin: 0 auto;
+}
+
+.subtitle strong {
+  color: var(--color-text-primary);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.subtitle-audience {
+  margin: var(--space-5) auto 0;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
 }
 
 .main {
