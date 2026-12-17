@@ -4,8 +4,8 @@ const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 document.addEventListener('DOMContentLoaded', () => {
   const tocSync = setupToc();
   setupTabs(tocSync);
-  setupIosScaler();
-  setupAndroidScaler();
+  setupPlayground('ios');
+  setupPlayground('android');
   setupChecklist();
   setupSmoothScroll();
   setupSearch();
@@ -58,60 +58,204 @@ function setupTabs(onChange) {
   });
 }
 
-function buildDemos(prefix, baseSizes) {
-  return Object.entries(baseSizes).map(([key, base]) => ({
-    el: $(`#${prefix}-${key}-demo`),
-    base,
-  }));
+/* ------------------------------------------------------------------ *
+ * Component playground
+ *
+ * Two screens with identical content, one built on fixed heights and
+ * single-line labels, one built to let content decide its own size. Every
+ * failure reported to the reader is measured from the laid-out DOM, so the
+ * panel cannot claim a break the browser did not actually produce.
+ * ------------------------------------------------------------------ */
+
+const PLAYGROUND_DATA = {
+  ios: {
+    steps: ['xSmall', 'Small', 'Medium', 'Large (Default)', 'xLarge', 'xxLarge',
+      'xxxLarge', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'],
+    belowDefault: [0.8, 0.9, 0.95],
+    defaultIndex: 3,
+    // Measured factors at AX5, matching the iOS table further down the page.
+    maxFactorByBase: { 12: 3.17, 17: 3.12, 28: 2.14, 34: 2.24 },
+    minTarget: 44,
+    targetUnit: 'pt',
+    roles: { topbar: 17, cardTitle: 20, cardBody: 17, button: 17, rowLabel: 17, rowMeta: 15, tabLabel: 10 },
+  },
+  android: {
+    steps: ['0.85x', '1.0x (Default)', '1.15x', '1.3x', '1.5x', '1.8x', '2.0x'],
+    settings: [0.85, 1, 1.15, 1.3, 1.5, 1.8, 2],
+    defaultIndex: 1,
+    // Measured factors at the 2.0x setting, matching the Android table.
+    maxFactorByBase: { 8: 2.1, 12: 1.75, 14: 1.64, 16: 1.56, 24: 1.42, 57: 1.12 },
+    minTarget: 48,
+    targetUnit: 'dp',
+    roles: { topbar: 22, cardTitle: 16, cardBody: 14, button: 14, rowLabel: 16, rowMeta: 12, tabLabel: 12 },
+  },
+};
+
+// Platforms publish a factor for only a handful of base sizes. A base that
+// falls between two of them is interpolated rather than rounded to one.
+function factorAtMax(base, table) {
+  const bases = Object.keys(table).map(Number).sort((a, b) => a - b);
+  if (base <= bases[0]) return table[bases[0]];
+  if (base >= bases.at(-1)) return table[bases.at(-1)];
+  const upper = bases.find(b => b >= base);
+  const lower = bases[bases.indexOf(upper) - 1];
+  return table[lower] + (table[upper] - table[lower]) * ((base - lower) / (upper - lower));
 }
 
-function setupIosScaler() {
-  const slider = $('#ios-scale');
-  const out = $('#ios-scale-value');
+// The curve is the whole point: every role carries its own base size, so every
+// role gets its own factor. Nothing here is a single page-wide multiplier.
+function scaleFactor(data, base, index) {
+  const max = factorAtMax(base, data.maxFactorByBase);
+
+  if (data.settings) {
+    const setting = data.settings[index];
+    return setting <= 1 ? setting : 1 + (max - 1) * (setting - 1);
+  }
+
+  if (index < data.defaultIndex) return data.belowDefault[index];
+  const span = data.steps.length - 1 - data.defaultIndex;
+  return 1 + (max - 1) * ((index - data.defaultIndex) / span);
+}
+
+function setupPlayground(platform) {
+  const data = PLAYGROUND_DATA[platform];
+  const slider = $(`#${platform}-pg-scale`);
   if (!slider) return;
 
-  const labels = ['xSmall', 'Small', 'Medium', 'Large (Default)', 'xLarge', 'xxLarge',
-    'xxxLarge', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'];
-  const factors = [0.8, 0.9, 0.95, 1, 1.15, 1.3, 1.5, 1.7, 1.9, 2.1, 2.35, 2.65];
+  const value = $(`#${platform}-pg-scale-value`);
+  const phone = $(`#${platform}-pg-phone`);
+  const body = $(`#${platform}-pg-body`);
+  const report = $(`#${platform}-pg-report`);
+  const modes = $$(`input[name="${platform}-pg-mode"]`);
+  const roleEls = $$('[data-role]', phone);
 
-  const demos = buildDemos('ios', {
-    large: 2.125, title1: 1.75, title2: 1.375, headline: 1.0625,
-    body: 1.0625, callout: 1, footnote: 0.8125, caption: 0.75,
-  });
+  const overflowsX = el => el.scrollWidth > el.clientWidth + 1;
+  const overflowsY = el => el.scrollHeight > el.clientHeight + 1;
+
+  const CHECKS = [
+    {
+      sel: '.pg-card',
+      sc: '1.4.4 Resize Text',
+      test: overflowsY,
+      say: () => 'The order card clips its own content: the text is now taller than the height the card was given.',
+    },
+    {
+      sel: '.pg-btn',
+      sc: '1.4.4 Resize Text',
+      test: overflowsX,
+      say: () => 'The button label is cut off, because the button is held to one line.',
+    },
+    {
+      sel: '.pg-row',
+      sc: '1.4.10 Reflow',
+      test: overflowsX,
+      say: n => `${n} of 3 list rows cut their text off at the edge of the row.`,
+    },
+    {
+      sel: '.pg-tab-label',
+      sc: '1.4.4 Resize Text',
+      test: overflowsX,
+      say: n => `${n} of 4 tab labels are truncated.`,
+    },
+    {
+      sel: '.pg-btn, .pg-row, .pg-tab',
+      sc: '2.5.8 Target Size (Minimum)',
+      test: el => {
+        const box = el.getBoundingClientRect();
+        // A hidden panel reports every box as zero. Nothing there is a
+        // target yet, so there is nothing to measure.
+        if (!box.height && !box.width) return false;
+        return box.height < data.minTarget - 0.5;
+      },
+      say: n => `${n} ${n === 1 ? 'target is' : 'targets are'} now shorter than ${data.minTarget}${data.targetUnit}.`,
+    },
+    {
+      sel: '[data-role]',
+      sc: '1.4.12 Text Spacing',
+      test: el => {
+        const cs = getComputedStyle(el);
+        const lh = parseFloat(cs.lineHeight);
+        return Number.isFinite(lh) && lh < parseFloat(cs.fontSize);
+      },
+      say: n => `Line boxes overlap in ${n} ${n === 1 ? 'place' : 'places'}: the line height is pinned and the text has outgrown it.`,
+    },
+  ];
+
+  let lastSignature = null;
+
+  function render(findings) {
+    if (!findings.length) {
+      report.innerHTML =
+        '<p class="pg-clean">Nothing is clipped, truncated or overlapping, and every target still meets the minimum size.</p>';
+      return;
+    }
+    report.innerHTML = `<ul class="pg-findings">${findings.map(f => `
+      <li class="pg-finding">
+        <span class="pg-sc">${f.sc}</span>
+        <span class="pg-finding-text">${f.text}</span>
+      </li>`).join('')}</ul>`;
+  }
 
   function update() {
-    const i = Number(slider.value);
-    out.textContent = labels[i];
-    slider.setAttribute('aria-valuetext', labels[i]);
-    for (const { el, base } of demos) {
-      if (el) el.style.fontSize = base * factors[i] + 'rem';
+    const index = Number(slider.value);
+    const mode = (modes.find(m => m.checked) || modes[0]).value;
+
+    value.textContent = data.steps[index];
+    slider.setAttribute('aria-valuetext', data.steps[index]);
+    phone.classList.toggle('is-naive', mode === 'naive');
+    phone.classList.toggle('is-resilient', mode === 'resilient');
+
+    for (const el of roleEls) {
+      const base = data.roles[el.dataset.role];
+      if (base) el.style.fontSize = `${(base * scaleFactor(data, base, index)).toFixed(2)}px`;
+    }
+
+    // Reading a layout property below forces the browser to flush layout, so
+    // the measurements are of the screen as it now stands. No frame callback
+    // is involved, which keeps this correct even when the tab is not painting.
+    const findings = [];
+    for (const check of CHECKS) {
+      const hits = $$(check.sel, phone).filter(check.test);
+      if (hits.length) findings.push({ sc: check.sc, text: check.say(hits.length) });
+    }
+
+    // The panel is a live region. Rewriting it on every slider event would
+    // talk over the reader, so it only changes when the findings change.
+    const signature = findings.map(f => `${f.sc}|${f.text}`).join('~');
+    if (signature !== lastSignature) {
+      lastSignature = signature;
+      render(findings);
+    }
+
+    // A scrollable box needs to be reachable by keyboard, but only while it
+    // can really be scrolled. The naive screen clips with overflow: hidden,
+    // where a tab stop would land on something the reader cannot move.
+    const scrollable = /^(auto|scroll)$/.test(getComputedStyle(body).overflowY);
+    if (scrollable && overflowsY(body)) {
+      body.setAttribute('role', 'region');
+      body.setAttribute('tabindex', '0');
+    } else {
+      body.removeAttribute('role');
+      body.removeAttribute('tabindex');
     }
   }
 
   slider.addEventListener('input', update);
-  update();
-}
+  modes.forEach(m => m.addEventListener('change', update));
 
-function setupAndroidScaler() {
-  const slider = $('#android-scale');
-  const out = $('#android-scale-value');
-  if (!slider) return;
-
-  const demos = buildDemos('android', {
-    display: 3.5625, headline: 2, title: 1, body: 1, label: 0.6875,
-  });
-
-  function update() {
-    const factor = parseFloat(slider.value);
-    const text = factor.toFixed(1) + 'x';
-    out.textContent = text;
-    slider.setAttribute('aria-valuetext', text);
-    for (const { el, base } of demos) {
-      if (el) el.style.fontSize = base * factor + 'rem';
-    }
+  // Panels start hidden, and a hidden panel has no layout to measure. Watch
+  // for the screen gaining a size and take the measurements again then.
+  if ('ResizeObserver' in window) {
+    let seen = '';
+    new ResizeObserver(entries => {
+      const box = entries[0].contentRect;
+      const size = `${Math.round(box.inlineSize)}x${Math.round(box.blockSize)}`;
+      if (size === seen) return;
+      seen = size;
+      update();
+    }).observe(phone);
   }
 
-  slider.addEventListener('input', update);
   update();
 }
 

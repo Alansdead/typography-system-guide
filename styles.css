@@ -2286,3 +2286,476 @@ h3 > a[target="_blank"]:hover {
     padding: 0.4rem 0.85rem;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Component playground
+ *
+ * Two builds of one screen. The naive build pins heights and holds labels
+ * to a single line. The resilient build keeps the same content and lets it
+ * decide its own size. The failures the panel reports are produced here,
+ * by these rules, rather than simulated.
+ * ------------------------------------------------------------------ */
+
+.playground {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.playground-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+@media (min-width: 40rem) {
+  .playground-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.pg-field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.pg-label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-tertiary);
+}
+
+/* The rail is painted as a background so the control itself can stay tall
+   enough to hit, which a 4px high input would not be. */
+.pg-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 100%;
+  min-block-size: 24px;
+  margin: 0;
+  background:
+    linear-gradient(var(--color-border-strong), var(--color-border-strong))
+    center / 100% 4px no-repeat;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.pg-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  border: 2px solid var(--color-bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.pg-slider::-moz-range-thumb {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  border: 2px solid var(--color-bg-elevated);
+}
+
+.pg-value {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.pg-segmented .pg-label {
+  flex: 1 0 100%;
+  padding: 0;
+}
+
+.pg-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.pg-seg input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.pg-seg:has(input:checked) {
+  color: var(--color-text-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.playground-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .playground-stage {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* ---- the simulated screen ---- */
+
+.phone {
+  inline-size: 320px;
+  max-inline-size: 100%;
+  block-size: 520px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-ambient);
+}
+
+.phone-topbar {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.pg-topbar-title {
+  display: block;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.phone-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.pg-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.pg-card-title {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pg-card-body {
+  color: var(--color-text-secondary);
+}
+
+.pg-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-primary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.pg-list {
+  flex: 0 0 auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pg-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.pg-row-icon {
+  flex: 0 0 auto;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--color-text-tertiary);
+}
+
+.pg-row-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+}
+
+.pg-row-meta {
+  flex: 0 0 auto;
+  color: var(--color-text-tertiary);
+}
+
+.phone-tabbar {
+  flex: 0 0 auto;
+  display: flex;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.pg-tab {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  color: var(--color-text-tertiary);
+  overflow: hidden;
+}
+
+.pg-tab.is-current {
+  color: var(--color-primary);
+}
+
+.pg-tab-icon {
+  flex: 0 0 auto;
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.pg-tab-label {
+  display: block;
+  text-align: center;
+}
+
+/* ---- naive build: fixed boxes, one-line labels, pinned leading ---- */
+
+.phone.is-naive .phone-body {
+  overflow: hidden;
+}
+
+.phone.is-naive .pg-card {
+  block-size: 236px;
+}
+
+.phone.is-naive .pg-card-title,
+.phone.is-naive .pg-row-label,
+.phone.is-naive .pg-row-meta,
+.phone.is-naive .pg-btn,
+.phone.is-naive .pg-topbar-title {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A leading pinned in pixels is the classic cause of overlapping lines. */
+.phone.is-naive .pg-card-body {
+  line-height: 20px;
+}
+
+.phone.is-naive .pg-row {
+  block-size: 44px;
+}
+
+/* The button is allowed to be crushed by the card's fixed height, which is
+   how a call to action quietly drops under the minimum target size. */
+.phone.is-naive .pg-btn {
+  block-size: 44px;
+  flex: 0 1 auto;
+  min-block-size: 0;
+}
+
+.phone.is-naive .phone-tabbar {
+  block-size: 58px;
+}
+
+/* Without a cap the label sizes to its own text and never reports as cut. */
+.phone.is-naive .pg-tab-label {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+}
+
+.playground[data-platform="android"] .phone.is-naive .pg-btn,
+.playground[data-platform="android"] .phone.is-naive .pg-row {
+  block-size: 48px;
+}
+
+.playground[data-platform="android"] .phone.is-naive .pg-btn {
+  flex: 0 1 auto;
+  min-block-size: 0;
+}
+
+.playground[data-platform="android"] .phone.is-naive .phone-tabbar {
+  block-size: 62px;
+}
+
+/* ---- resilient build: same content, size follows content ---- */
+
+.phone.is-resilient .phone-body {
+  overflow-y: auto;
+}
+
+.phone.is-resilient .pg-card {
+  block-size: auto;
+}
+
+.phone.is-resilient .pg-card-body {
+  line-height: var(--lh-normal);
+}
+
+.phone.is-resilient .pg-btn {
+  block-size: auto;
+  min-block-size: 44px;
+  padding-block: var(--space-2);
+  white-space: normal;
+  text-align: center;
+}
+
+.phone.is-resilient .pg-row {
+  block-size: auto;
+  min-block-size: 44px;
+  flex-wrap: wrap;
+}
+
+.phone.is-resilient .pg-row-label,
+.phone.is-resilient .pg-row-meta {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+.phone.is-resilient .pg-row-label,
+.phone.is-resilient .pg-row-meta,
+.phone.is-resilient .pg-card-title,
+.phone.is-resilient .pg-topbar-title,
+.phone.is-resilient .pg-tab-label {
+  white-space: normal;
+}
+
+.phone.is-resilient .phone-tabbar {
+  block-size: auto;
+  min-block-size: 58px;
+}
+
+.playground[data-platform="android"] .phone.is-resilient .pg-btn,
+.playground[data-platform="android"] .phone.is-resilient .pg-row {
+  min-block-size: 48px;
+}
+
+.playground[data-platform="android"] .phone.is-resilient .phone-tabbar {
+  min-block-size: 62px;
+}
+
+.phone-body:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-border-focus);
+  outline-offset: -3px;
+}
+
+/* ---- what broke ---- */
+
+.pg-report {
+  min-inline-size: 0;
+}
+
+.pg-report-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-snug);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+
+.pg-findings {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.pg-finding {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-warning);
+  border-radius: var(--radius-lg);
+  min-inline-size: 0;
+}
+
+.pg-sc {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-warning);
+}
+
+.pg-finding-text {
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+.pg-clean {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-success);
+  border-radius: var(--radius-lg);
+  max-width: none;
+}
+
+.pg-note {
+  margin-top: var(--space-4);
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+}

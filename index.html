@@ -96,7 +96,7 @@
                 <a href="#ios-styles">Type Styles</a>
               </li>
               <li class="toc-item toc-sub" data-panel="ios">
-                <a href="#ios-demo">Dynamic Type Demo</a>
+                <a href="#ios-demo">Component Playground</a>
               </li>
               <li class="toc-item toc-sub" data-panel="ios">
                 <a href="#ios-impl">Implementation</a>
@@ -109,7 +109,7 @@
                 <a href="#android-styles">Type Styles</a>
               </li>
               <li class="toc-item toc-sub" data-panel="android">
-                <a href="#android-demo">Font Scaling Demo</a>
+                <a href="#android-demo">Component Playground</a>
               </li>
               <li class="toc-item toc-sub" data-panel="android">
                 <a href="#android-impl">Implementation</a>
@@ -421,96 +421,168 @@
               </div>
 
               <div class="section" id="ios-demo">
-                <h3>Dynamic Type Demo</h3>
-                <div class="scaling-demo">
-                  <div class="slider-container">
-                    <label for="ios-scale" class="slider-label">
-                      Text Size
-                    </label>
-                    <div class="slider-wrapper">
+                <h3>Component Playground</h3>
+                <p>
+                  Move the text size across the full iOS Dynamic Type range and watch a
+                  real layout answer. Both screens hold identical content. The
+                  naive one pins heights and keeps labels on one line, the way
+                  most screens are built. The resilient one lets height follow
+                  content and lets text wrap. Everything reported underneath is
+                  measured from the live layout after the browser has laid it
+                  out, never predicted from the numbers.
+                </p>
+
+                <div class="playground" data-platform="ios">
+                  <div class="playground-controls">
+                    <div class="pg-field">
+                      <label class="pg-label" for="ios-pg-scale">Text size</label>
                       <input
                         type="range"
-                        id="ios-scale"
+                        id="ios-pg-scale"
+                        class="pg-slider"
                         min="0"
                         max="11"
+                        step="1"
                         value="3"
-                        class="slider"
-                        aria-describedby="ios-scale-value"
+                        list="ios-pg-steps"
+                        aria-describedby="ios-pg-scale-value"
                       />
-                      <div class="slider-value" id="ios-scale-value">
-                        Large (Default)
+                      <datalist id="ios-pg-steps">
+                        <option value="0">xSmall</option>
+                        <option value="1">Small</option>
+                        <option value="2">Medium</option>
+                        <option value="3">Large (Default)</option>
+                        <option value="4">xLarge</option>
+                        <option value="5">xxLarge</option>
+                        <option value="6">xxxLarge</option>
+                        <option value="7">AX1</option>
+                        <option value="8">AX2</option>
+                        <option value="9">AX3</option>
+                        <option value="10">AX4</option>
+                        <option value="11">AX5</option>
+                      </datalist>
+                      <output
+                        class="pg-value"
+                        id="ios-pg-scale-value"
+                        for="ios-pg-scale"
+                      ></output>
+                    </div>
+
+                    <fieldset class="pg-segmented">
+                      <legend class="pg-label">Layout</legend>
+                      <label class="pg-seg">
+                        <input type="radio" name="ios-pg-mode" value="naive" checked />
+                        <span>Naive</span>
+                      </label>
+                      <label class="pg-seg">
+                        <input type="radio" name="ios-pg-mode" value="resilient" />
+                        <span>Resilient</span>
+                      </label>
+                    </fieldset>
+                  </div>
+
+                  <div class="playground-stage">
+                    <div
+                      class="phone is-naive"
+                      id="ios-pg-phone"
+                      role="group"
+                      aria-label="Simulated iOS screen"
+                    >
+                      <div class="phone-topbar">
+                        <span class="pg-topbar-title" data-role="topbar">Orders</span>
+                      </div>
+
+                      <div
+                        class="phone-body"
+                        id="ios-pg-body"
+                        aria-label="Simulated screen content"
+                      >
+                        <div class="pg-card">
+                          <span class="pg-card-title" data-role="cardTitle">
+                            Order 4821
+                          </span>
+                          <span class="pg-card-body" data-role="cardBody">
+                            Arriving Thursday between 9am and 1pm. You can change
+                            the window until Wednesday evening.
+                          </span>
+                          <span class="pg-btn" data-role="button">
+                            Continue to checkout
+                          </span>
+                        </div>
+
+                        <ul class="pg-list">
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Delivery window</span>
+                        <span class="pg-row-meta" data-role="rowMeta">9:00 to 13:00</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Payment method</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-8.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Contact</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Text message</span>
+                      </li>
+                        </ul>
+                      </div>
+
+                      <div class="phone-tabbar">
+                      <div class="pg-tab is-current">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Search</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="11" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Cart</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Account</span>
+                      </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="scaling-examples">
-                    <div class="scaling-example">
-                      <span class="example-label">Large Title</span>
-                      <span
-                        class="example-text ios-large-title"
-                        id="ios-large-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Title 1</span>
-                      <span
-                        class="example-text ios-title-1"
-                        id="ios-title1-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Title 2</span>
-                      <span
-                        class="example-text ios-title-2"
-                        id="ios-title2-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Headline</span>
-                      <span
-                        class="example-text ios-headline"
-                        id="ios-headline-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Body</span>
-                      <span class="example-text ios-body" id="ios-body-demo">
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Callout</span>
-                      <span
-                        class="example-text ios-callout"
-                        id="ios-callout-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Footnote</span>
-                      <span
-                        class="example-text ios-footnote"
-                        id="ios-footnote-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Caption 1</span>
-                      <span
-                        class="example-text ios-caption-1"
-                        id="ios-caption-demo"
-                      >
-                        The quick brown fox
-                      </span>
+
+                    <div class="pg-report">
+                      <h4 class="pg-report-title">What broke</h4>
+                      <div
+                        class="pg-report-body"
+                        id="ios-pg-report"
+                        role="status"
+                        aria-live="polite"
+                      ></div>
+                      <p class="pg-note">
+                        The button and tab bar above are pictures of controls,
+                        not controls. They carry no tab stop and no role, so a
+                        screen reader user is never handed a dead button.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -1028,73 +1100,163 @@ Image(systemName:"star.fill")
               </div>
 
               <div class="section" id="android-demo">
-                <h3>Font Scaling Demo</h3>
-                <div class="scaling-demo">
-                  <div class="slider-container">
-                    <label for="android-scale" class="slider-label">
-                      Font Scale
-                    </label>
-                    <div class="slider-wrapper">
+                <h3>Component Playground</h3>
+                <p>
+                  Move the text size across the full Android font scale range and watch a
+                  real layout answer. Both screens hold identical content. The
+                  naive one pins heights and keeps labels on one line, the way
+                  most screens are built. The resilient one lets height follow
+                  content and lets text wrap. Everything reported underneath is
+                  measured from the live layout after the browser has laid it
+                  out, never predicted from the numbers.
+                </p>
+
+                <div class="playground" data-platform="android">
+                  <div class="playground-controls">
+                    <div class="pg-field">
+                      <label class="pg-label" for="android-pg-scale">Text size</label>
                       <input
                         type="range"
-                        id="android-scale"
-                        min="0.7"
-                        max="2.0"
-                        step="0.1"
+                        id="android-pg-scale"
+                        class="pg-slider"
+                        min="0"
+                        max="6"
+                        step="1"
                         value="1"
-                        class="slider"
-                        aria-describedby="android-scale-value"
+                        list="android-pg-steps"
+                        aria-describedby="android-pg-scale-value"
                       />
-                      <div class="slider-value" id="android-scale-value">
-                        1x
+                      <datalist id="android-pg-steps">
+                        <option value="0">0.85x</option>
+                        <option value="1">1.0x (Default)</option>
+                        <option value="2">1.15x</option>
+                        <option value="3">1.3x</option>
+                        <option value="4">1.5x</option>
+                        <option value="5">1.8x</option>
+                        <option value="6">2.0x</option>
+                      </datalist>
+                      <output
+                        class="pg-value"
+                        id="android-pg-scale-value"
+                        for="android-pg-scale"
+                      ></output>
+                    </div>
+
+                    <fieldset class="pg-segmented">
+                      <legend class="pg-label">Layout</legend>
+                      <label class="pg-seg">
+                        <input type="radio" name="android-pg-mode" value="naive" checked />
+                        <span>Naive</span>
+                      </label>
+                      <label class="pg-seg">
+                        <input type="radio" name="android-pg-mode" value="resilient" />
+                        <span>Resilient</span>
+                      </label>
+                    </fieldset>
+                  </div>
+
+                  <div class="playground-stage">
+                    <div
+                      class="phone is-naive"
+                      id="android-pg-phone"
+                      role="group"
+                      aria-label="Simulated Android screen"
+                    >
+                      <div class="phone-topbar">
+                        <span class="pg-topbar-title" data-role="topbar">Orders</span>
+                      </div>
+
+                      <div
+                        class="phone-body"
+                        id="android-pg-body"
+                        aria-label="Simulated screen content"
+                      >
+                        <div class="pg-card">
+                          <span class="pg-card-title" data-role="cardTitle">
+                            Order 4821
+                          </span>
+                          <span class="pg-card-body" data-role="cardBody">
+                            Arriving Thursday between 9am and 1pm. You can change
+                            the window until Wednesday evening.
+                          </span>
+                          <span class="pg-btn" data-role="button">
+                            Continue to checkout
+                          </span>
+                        </div>
+
+                        <ul class="pg-list">
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Delivery window</span>
+                        <span class="pg-row-meta" data-role="rowMeta">9:00 to 13:00</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Payment method</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-8.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Contact</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Text message</span>
+                      </li>
+                        </ul>
+                      </div>
+
+                      <div class="phone-tabbar">
+                      <div class="pg-tab is-current">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Search</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="11" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Cart</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Account</span>
+                      </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="scaling-examples">
-                    <div class="scaling-example">
-                      <span class="example-label">Display Large</span>
-                      <span
-                        class="example-text android-display-large"
-                        id="android-display-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Headline Large</span>
-                      <span
-                        class="example-text android-headline-large"
-                        id="android-headline-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Title Medium</span>
-                      <span
-                        class="example-text android-title-medium"
-                        id="android-title-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Body Large</span>
-                      <span
-                        class="example-text android-body-large"
-                        id="android-body-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Label Small</span>
-                      <span
-                        class="example-text android-label-small"
-                        id="android-label-demo"
-                      >
-                        The quick brown fox
-                      </span>
+
+                    <div class="pg-report">
+                      <h4 class="pg-report-title">What broke</h4>
+                      <div
+                        class="pg-report-body"
+                        id="android-pg-report"
+                        role="status"
+                        aria-live="polite"
+                      ></div>
+                      <p class="pg-note">
+                        The button and tab bar above are pictures of controls,
+                        not controls. They carry no tab stop and no role, so a
+                        screen reader user is never handed a dead button.
+                      </p>
                     </div>
                   </div>
                 </div>
