@@ -2,7 +2,41 @@
 
 ---
 
-## [4.0, unreleased]
+## [2026-12-17] Version 4.0
+
+**W3C discussion of Resize Text, read on 18 December 2026**
+
+- The Accessibility tab now reflects where W3C's discussion of SC 1.4.4 on mobile stands: the Mobile Accessibility Task Force's thread on Resize Text, its thread on zoom terminology, and the WCAG threads on iOS Zoom and on mobile browsers. Nothing was posted to those threads.
+- **Corrected**: the page said a layout that first breaks at AX3 or above may still meet SC 1.4.4. Body text is 194% at AX2 and 235% at AX3, so AX3 is the first size that takes it to 200%, and a break there counts. The Resize Text section and the failure gallery introduction now say so.
+- **Corrected**: the playgrounds labelled a break that first appears at AX3 as past 200%. A break now counts toward 1.4.4 when it happens at or before the first step that takes that text to 200% or more, and at every step where the platform never takes the text that far. The sample screen shows the same results as before at every size, because its breaks all start earlier.
+- **Corrected**: "WebViews: built-in browser zoom" was listed as an accessibility feature. A web view does not come with the browser's zoom controls. Page zoom is now listed for browsers, and for web views only where the host app provides it.
+- New table of the ways to make text bigger on each platform, what each one changes on screen, and whether it counts as assistive technology. It is adapted from the task force's working table of 17 December 2026 and marks what is confirmed, what is proposed and what is open.
+- The working group's response of 5 December 2026 is cited: iOS Zoom is assistive technology and cannot be relied on to meet 1.4.4. Android Magnification is marked as proposed, not agreed.
+- New block in the W3C section, "Where the Resize Text discussion stands": what is settled, what is proposed, what is still open, and what this guide does in the meantime.
+- EN 301 549 V4.1.1 (September 2026) added: clause 11.1.4.4 on resizing text in apps and clause 11.7 on following the user's settings.
+- New note under the iOS scaling table giving the first size at which each text style reaches 200%.
+- New item in the iOS testing checklist for AX3.
+- New note in the Android setup steps: the name of the font size setting varies by manufacturer, and searching Settings for Font size finds it.
+
+**Playground device**
+
+- The simulated screens are now drawn as devices: an iPhone on the iOS tab and an Android phone on the Android tab. Each has its status bar, its platform's own colours in light and dark, and its platform's navigation. Before, both were a plain box in this page's colours.
+- The sample content is one cart screen. The title, the selected tab, the card and the button now agree with each other.
+- The naive card is frozen at the height that fits the default text, read from the layout. The default step is exact on every screen, and the empty gap under the button is gone.
+- On wide screens the device stands beside its controls and its results. On narrow pages it reaches into the page margin and gives up some of its own padding, so its screen stays as wide as a small phone's at 320px, with text at 200% as well. Checked from 320px to 1440px wide.
+- The iOS navigation bar title no longer scales, as the standard inline title does not.
+- Results are measured on the glyphs, so spare leading falling outside a box is not reported as cut text. A tab label cut by the bottom of its bar is now caught, and a button crushed to nothing is reported once, not twice.
+- The results follow the reader's own text spacing and font. The screen is measured again whenever its text changes size without the slider moving, so applying WCAG text spacing updates the device and the results at once.
+- While the iOS tab bar's tabs are buttons, the selected one is marked as current for assistive technology.
+- Nothing inside the device is held back for manual review by an automated contrast check. The side buttons sit on an element of their own, and the iOS list separators are borders, not background images.
+- Fixed: the results were not measured again when the screen changed size.
+- Fixed: four dark theme colour tokens referred to themselves, so the intro cards and several cards on the Accessibility tab had no background in the dark theme.
+
+**Date and version check on 17 December 2026**
+
+- WCAG 2.2 (Recommendation, 12 December 2024), WCAG 3.0 (Working Draft, 10 September 2026), WCAG2Mobile (Group Draft Note, 6 May 2025) and WCAG2ICT (Group Note, 11 December 2025) are all still the current versions, so no standards date on the page needed changing.
+- The Android 17 source is published. Its `FontScaleConverterFactory` tables for the settings shown here are identical to Android 14, 15 and 16, so the page now says Android 14 to 17.
+- Apple's Dynamic Type tables were read again and match the sizes used here.
 
 **Currency update, 19 December 2026**
 
@@ -30,7 +64,7 @@
 **Accuracy pass: every WCAG claim and scaling figure rechecked against its source on 17 December 2026**
 
 - **iOS scaling table**: replaced with the sizes in Apple's Dynamic Type tables, now for all 11 text styles. Large Title at AX5 is 60pt (176%), not about 76pt (224%), so it does not reach 200%. Caption 1 is 43pt (358%), not about 38pt (317%). Title 1 is 58pt (207%), not about 60pt (214%). Body was right.
-- **Android scaling table**: replaced with the values in `FontScaleConverterFactory`, identical in Android 14, 15 and 16. 14sp reaches 186%, not 164%. 57sp reaches 109%, not 112%. 8sp and 12sp reach exactly 200%. The old figures were labelled as measured and did not match the platform.
+- **Android scaling table**: replaced with the values in `FontScaleConverterFactory`, identical in Android 14 to 17. 14sp reaches 186%, not 164%. 57sp reaches 109%, not 112%. 8sp and 12sp reach exactly 200%. The old figures were labelled as measured and did not match the platform.
 - **SC 1.4.3**: the large text threshold was given in iOS points. 18 point is 24 CSS pixels, so it is 24pt on iOS and 24sp on Android. Also removed the claim that enlarging text lowers the required ratio: WCAG judges the size as delivered.
 - **SC 1.4.4**: added the exception for captions and images of text. The "still considered compliant" claim for Android now cites WCAG2ICT (Group Note, 11 December 2025).
 - **SC 1.4.10**: added the 256 CSS pixel height condition, and the full exception.
