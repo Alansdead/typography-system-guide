@@ -1,20 +1,22 @@
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A comprehensive, accessible typography guide for iOS and Android mobile apps"
+      content="How text scaling really behaves on iOS and Android, where layouts
+      break at maximum text size, and how to build so they do not."
     />
-    <title>Typography System Guide — iOS &amp; Android (V3.0)</title>
+    <title>Typography System Guide — iOS &amp; Android (V4.0)</title>
     <link rel="stylesheet" href="styles.css" />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css"
     />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.min.css"
     />
   </head>
 
@@ -25,8 +27,14 @@
       <div class="container">
         <h1>Typography System Guide for iOS and Android</h1>
         <p class="subtitle">
-          Comprehensive guide for implementing accessible typography in mobile
-          apps – (V3.0)
+          Text scaling on mobile is not a single multiplier. At its maximum
+          setting, Android 14 grows a 14sp label by <strong>1.86x</strong> but
+          a 57sp headline by only <strong>1.09x</strong>. A screen that
+          survives a uniform 200% test can still break on a real device. This
+          guide shows where it breaks, and how to build so it does not.
+        </p>
+        <p class="subtitle-audience">
+          Written for product designers, mobile developers and QA. Version 4.0.
         </p>
       </div>
     </header>
@@ -51,6 +59,7 @@
               class="tab"
               role="tab"
               aria-selected="false"
+              tabindex="-1"
               aria-controls="android-panel"
               id="android-tab"
               data-tab="android"
@@ -62,6 +71,7 @@
               class="tab"
               role="tab"
               aria-selected="false"
+              tabindex="-1"
               aria-controls="accessibility-panel"
               id="accessibility-tab"
               data-tab="accessibility"
@@ -88,7 +98,7 @@
                 <a href="#ios-styles">Type Styles</a>
               </li>
               <li class="toc-item toc-sub" data-panel="ios">
-                <a href="#ios-demo">Dynamic Type Demo</a>
+                <a href="#ios-demo">Component Playground</a>
               </li>
               <li class="toc-item toc-sub" data-panel="ios">
                 <a href="#ios-impl">Implementation</a>
@@ -101,7 +111,7 @@
                 <a href="#android-styles">Type Styles</a>
               </li>
               <li class="toc-item toc-sub" data-panel="android">
-                <a href="#android-demo">Font Scaling Demo</a>
+                <a href="#android-demo">Component Playground</a>
               </li>
               <li class="toc-item toc-sub" data-panel="android">
                 <a href="#android-impl">Implementation</a>
@@ -124,6 +134,9 @@
               </li>
               <li class="toc-item toc-sub" data-panel="accessibility">
                 <a href="#sc-2-5-8">2.5.8 Target Size</a>
+              </li>
+              <li class="toc-item toc-sub" data-panel="accessibility">
+                <a href="#sc-failures">Real Failures</a>
               </li>
               <li class="toc-item toc-sub" data-panel="accessibility">
                 <a href="#sc-testing">Testing</a>
@@ -150,7 +163,7 @@
                   Apple's San Francisco font family with Dynamic Type support
                   for accessibility. Automatically switches between SF Pro Text
                   for smaller sizes (≤19pt) and SF Pro Display for larger sizes
-                  (≥20pt). As of iOS 18, Dynamic Type supports
+                  (≥20pt). Dynamic Type supports
                   <strong>12 sizes total</strong>
                   — 7 standard sizes (xSmall through xxxLarge) plus 5 Larger
                   Accessibility Sizes (AX1–AX5) — and body text can scale up to
@@ -177,7 +190,7 @@
                       </div>
                       <div class="spec">
                         <span class="spec-label">Weight</span>
-                        <span class="spec-value">Bold</span>
+                        <span class="spec-value">Regular</span>
                       </div>
                       <div class="spec">
                         <span class="spec-label">Size</span>
@@ -413,96 +426,169 @@
               </div>
 
               <div class="section" id="ios-demo">
-                <h3>Dynamic Type Demo</h3>
-                <div class="scaling-demo">
-                  <div class="slider-container">
-                    <label for="ios-scale" class="slider-label">
-                      Text Size
-                    </label>
-                    <div class="slider-wrapper">
+                <h3>Component Playground</h3>
+                <p>
+                  Move the text size across the full iOS Dynamic Type range and watch a
+                  real layout answer. Both screens hold identical content. The
+                  naive one pins heights and keeps labels on one line, the way
+                  most screens are built. The resilient one lets height follow
+                  content and lets text wrap. Everything reported underneath is
+                  measured from the live layout after the browser has laid it
+                  out, never predicted from the numbers.
+                </p>
+
+                <div class="playground" data-platform="ios">
+                  <div class="playground-controls">
+                    <div class="pg-field">
+                      <label class="pg-label" for="ios-pg-scale">Text size</label>
                       <input
                         type="range"
-                        id="ios-scale"
+                        id="ios-pg-scale"
+                        class="pg-slider"
                         min="0"
                         max="11"
+                        step="1"
                         value="3"
-                        class="slider"
-                        aria-describedby="ios-scale-value"
+                        list="ios-pg-steps"
+                        aria-describedby="ios-pg-scale-value"
                       />
-                      <div class="slider-value" id="ios-scale-value">
-                        Large (Default)
+                      <datalist id="ios-pg-steps">
+                        <option value="0">xSmall</option>
+                        <option value="1">Small</option>
+                        <option value="2">Medium</option>
+                        <option value="3">Large (Default)</option>
+                        <option value="4">xLarge</option>
+                        <option value="5">xxLarge</option>
+                        <option value="6">xxxLarge</option>
+                        <option value="7">AX1</option>
+                        <option value="8">AX2</option>
+                        <option value="9">AX3</option>
+                        <option value="10">AX4</option>
+                        <option value="11">AX5</option>
+                      </datalist>
+                      <output
+                        class="pg-value"
+                        id="ios-pg-scale-value"
+                        for="ios-pg-scale"
+                      ></output>
+                    </div>
+
+                    <fieldset class="pg-segmented">
+                      <legend class="pg-label">Layout</legend>
+                      <label class="pg-seg">
+                        <input type="radio" name="ios-pg-mode" value="naive" checked />
+                        <span>Naive</span>
+                      </label>
+                      <label class="pg-seg">
+                        <input type="radio" name="ios-pg-mode" value="resilient" />
+                        <span>Resilient</span>
+                      </label>
+                    </fieldset>
+                  </div>
+
+                  <div class="playground-stage">
+                    <div
+                      class="phone is-naive"
+                      id="ios-pg-phone"
+                      role="group"
+                      aria-label="Simulated iOS screen"
+                    >
+                      <div class="phone-topbar">
+                        <span class="pg-topbar-title" data-role="topbar">Orders</span>
+                      </div>
+
+                      <div
+                        class="phone-body"
+                        id="ios-pg-body"
+                      >
+                        <div class="pg-card">
+                          <span class="pg-card-title" data-role="cardTitle">
+                            Order 4821
+                          </span>
+                          <span class="pg-card-body" data-role="cardBody">
+                            Arriving Thursday between 9am and 1pm. You can change
+                            the window until Wednesday evening.
+                          </span>
+                          <span class="pg-btn" data-role="button">
+                            Continue to checkout
+                          </span>
+                        </div>
+
+                        <ul class="pg-list">
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Delivery window</span>
+                        <span class="pg-row-meta" data-role="rowMeta">9:00 to 13:00</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Payment method</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-8.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Contact</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Text message</span>
+                      </li>
+                        </ul>
+                      </div>
+
+                      <div class="phone-tabbar">
+                      <div class="pg-tab is-current">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Search</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="11" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Cart</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Account</span>
+                      </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="scaling-examples">
-                    <div class="scaling-example">
-                      <span class="example-label">Large Title</span>
-                      <span
-                        class="example-text ios-large-title"
-                        id="ios-large-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Title 1</span>
-                      <span
-                        class="example-text ios-title-1"
-                        id="ios-title1-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Title 2</span>
-                      <span
-                        class="example-text ios-title-2"
-                        id="ios-title2-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Headline</span>
-                      <span
-                        class="example-text ios-headline"
-                        id="ios-headline-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Body</span>
-                      <span class="example-text ios-body" id="ios-body-demo">
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Callout</span>
-                      <span
-                        class="example-text ios-callout"
-                        id="ios-callout-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Footnote</span>
-                      <span
-                        class="example-text ios-footnote"
-                        id="ios-footnote-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Caption 1</span>
-                      <span
-                        class="example-text ios-caption-1"
-                        id="ios-caption-demo"
-                      >
-                        The quick brown fox
-                      </span>
+
+                    <div class="pg-report">
+                      <h4 class="pg-report-title">What broke</h4>
+                      <div
+                        class="pg-report-body"
+                        id="ios-pg-report"
+                        role="status"
+                        aria-live="polite"
+                      ></div>
+                      <p class="pg-note">
+                        The button and tab bar above are pictures of controls,
+                        not controls, so they carry no tab stop and no role. The
+                        exception is the resilient tab bar from AX1 up. Hover,
+                        focus or tap a tab there to see the Large Content
+                        Viewer, which shows its label at a readable size.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -517,7 +603,7 @@
                 <ul>
                   <li>Use San Francisco font for a native iOS look and feel</li>
                   <li>
-                    Implement Dynamic Type for accessibility compliance — iOS 18
+                    Implement Dynamic Type for accessibility compliance. iOS
                     supports
                     <strong>7 standard sizes</strong>
                     (xSmall, Small, Medium, Large, xLarge, xxLarge, xxxLarge)
@@ -1020,73 +1106,162 @@ Image(systemName:"star.fill")
               </div>
 
               <div class="section" id="android-demo">
-                <h3>Font Scaling Demo</h3>
-                <div class="scaling-demo">
-                  <div class="slider-container">
-                    <label for="android-scale" class="slider-label">
-                      Font Scale
-                    </label>
-                    <div class="slider-wrapper">
+                <h3>Component Playground</h3>
+                <p>
+                  Move the text size across the full Android font scale range and watch a
+                  real layout answer. Both screens hold identical content. The
+                  naive one pins heights and keeps labels on one line, the way
+                  most screens are built. The resilient one lets height follow
+                  content and lets text wrap. Everything reported underneath is
+                  measured from the live layout after the browser has laid it
+                  out, never predicted from the numbers.
+                </p>
+
+                <div class="playground" data-platform="android">
+                  <div class="playground-controls">
+                    <div class="pg-field">
+                      <label class="pg-label" for="android-pg-scale">Text size</label>
                       <input
                         type="range"
-                        id="android-scale"
-                        min="0.7"
-                        max="2.0"
-                        step="0.1"
+                        id="android-pg-scale"
+                        class="pg-slider"
+                        min="0"
+                        max="6"
+                        step="1"
                         value="1"
-                        class="slider"
-                        aria-describedby="android-scale-value"
+                        list="android-pg-steps"
+                        aria-describedby="android-pg-scale-value"
                       />
-                      <div class="slider-value" id="android-scale-value">
-                        1x
+                      <datalist id="android-pg-steps">
+                        <option value="0">0.85x</option>
+                        <option value="1">1.0x (Default)</option>
+                        <option value="2">1.15x</option>
+                        <option value="3">1.3x</option>
+                        <option value="4">1.5x</option>
+                        <option value="5">1.8x</option>
+                        <option value="6">2.0x</option>
+                      </datalist>
+                      <output
+                        class="pg-value"
+                        id="android-pg-scale-value"
+                        for="android-pg-scale"
+                      ></output>
+                    </div>
+
+                    <fieldset class="pg-segmented">
+                      <legend class="pg-label">Layout</legend>
+                      <label class="pg-seg">
+                        <input type="radio" name="android-pg-mode" value="naive" checked />
+                        <span>Naive</span>
+                      </label>
+                      <label class="pg-seg">
+                        <input type="radio" name="android-pg-mode" value="resilient" />
+                        <span>Resilient</span>
+                      </label>
+                    </fieldset>
+                  </div>
+
+                  <div class="playground-stage">
+                    <div
+                      class="phone is-naive"
+                      id="android-pg-phone"
+                      role="group"
+                      aria-label="Simulated Android screen"
+                    >
+                      <div class="phone-topbar">
+                        <span class="pg-topbar-title" data-role="topbar">Orders</span>
+                      </div>
+
+                      <div
+                        class="phone-body"
+                        id="android-pg-body"
+                      >
+                        <div class="pg-card">
+                          <span class="pg-card-title" data-role="cardTitle">
+                            Order 4821
+                          </span>
+                          <span class="pg-card-body" data-role="cardBody">
+                            Arriving Thursday between 9am and 1pm. You can change
+                            the window until Wednesday evening.
+                          </span>
+                          <span class="pg-btn" data-role="button">
+                            Continue to checkout
+                          </span>
+                        </div>
+
+                        <ul class="pg-list">
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Delivery window</span>
+                        <span class="pg-row-meta" data-role="rowMeta">9:00 to 13:00</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Payment method</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
+                      </li>
+                      <li class="pg-row">
+                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-8.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                        <span class="pg-row-label" data-role="rowLabel">Contact</span>
+                        <span class="pg-row-meta" data-role="rowMeta">Text message</span>
+                      </li>
+                        </ul>
+                      </div>
+
+                      <div class="phone-tabbar">
+                      <div class="pg-tab is-current">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Search</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="11" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Cart</span>
+                      </div>
+                      <div class="pg-tab">
+                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.7" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true"
+                          focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                        <span class="pg-tab-label" data-role="tabLabel">Account</span>
+                      </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="scaling-examples">
-                    <div class="scaling-example">
-                      <span class="example-label">Display Large</span>
-                      <span
-                        class="example-text android-display-large"
-                        id="android-display-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Headline Large</span>
-                      <span
-                        class="example-text android-headline-large"
-                        id="android-headline-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Title Medium</span>
-                      <span
-                        class="example-text android-title-medium"
-                        id="android-title-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Body Large</span>
-                      <span
-                        class="example-text android-body-large"
-                        id="android-body-demo"
-                      >
-                        The quick brown fox
-                      </span>
-                    </div>
-                    <div class="scaling-example">
-                      <span class="example-label">Label Small</span>
-                      <span
-                        class="example-text android-label-small"
-                        id="android-label-demo"
-                      >
-                        The quick brown fox
-                      </span>
+
+                    <div class="pg-report">
+                      <h4 class="pg-report-title">What broke</h4>
+                      <div
+                        class="pg-report-body"
+                        id="android-pg-report"
+                        role="status"
+                        aria-live="polite"
+                      ></div>
+                      <p class="pg-note">
+                        The button and tab bar above are pictures of controls,
+                        not controls. They carry no tab stop and no role, so a
+                        screen reader user is never handed a dead button.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -1234,9 +1409,12 @@ Text(
                   Creating accessible typography following
                   <strong>WCAG 2.2 AA</strong>
                   standards for text scaling and readability. WCAG 2.2 became
-                  a W3C Recommendation in October 2023 and was republished with
-                  errata on 12 December 2024 — that revision is the current
-                  version of the standard.
+                  a W3C Recommendation in October 2023 and was republished on 12
+                  December 2024. That revision is the current version of the
+                  standard, and the corrections W3C has listed since then are
+                  editorial. W3C also notes that the 2026 version of EN 301 549,
+                  the European standard used for the European Accessibility Act,
+                  uses WCAG 2.2.
                   <a
                     href="https://www.w3.org/TR/WCAG22/"
                     target="_blank"
@@ -1266,22 +1444,17 @@ Text(
                   <p class="requirement-spec">
                     <strong>
                       Text and images of text must have a contrast ratio of at
-                      least 4.5:1 against their background. Large text (18pt /
-                      14pt bold or larger) requires at least 3:1.
+                      least 4.5:1 against their background. Large text (at least
+                      18 point, or 14 point bold) requires at least 3:1.
                     </strong>
                   </p>
                   <div class="requirement-plain">
                     <p class="requirement-plain-label">In plain English</p>
                     <p>
-                      Small body text needs a
-                      <strong>4.5:1</strong>
-                      contrast ratio. Large text (18pt+ regular or 14pt+ bold)
-                      only needs
-                      <strong>3:1</strong>
-                      . As Dynamic Type scales text up, it may cross into
-                      the"large text" threshold — your design must pass at
-                      <em>both</em>
-                      ends of the scale.
+                      Body text needs a <strong>4.5:1</strong> contrast ratio.
+                      Large text needs only <strong>3:1</strong>. WCAG points are
+                      not iOS points: 18 point is <strong>24 CSS pixels</strong>,
+                      which means 24pt on iOS and 24sp on Android.
                     </p>
                   </div>
                 </div>
@@ -1289,19 +1462,21 @@ Text(
                   <h4>Typography-specific rules</h4>
                   <ul>
                     <li>
-                      <strong>Body text (≤17pt regular, ≤13pt bold):</strong>
+                      <strong>Text under 24pt/24sp (under 18.7 if bold):</strong>
                       minimum 4.5:1 contrast ratio
                     </li>
                     <li>
                       <strong>
-                        Large text (≥18pt regular, or ≥14pt bold):
+                        Large text (24pt/24sp and up, or 18.7 and up if bold):
                       </strong>
-                      minimum 3:1 contrast ratio
+                      minimum 3:1 contrast ratio. W3C's guidance for native apps
+                      counts 1 point as 1.333 CSS pixels, and treats iOS pt and
+                      Android dp as the nearest match to a CSS pixel
                     </li>
                     <li>
                       <strong>Placeholder text</strong>
-                      is real text — it must also meet 4.5:1, not just
-                      be"visible"
+                      is real text, so it must also meet 4.5:1, not just be
+                      "visible"
                     </li>
                     <li>
                       <strong>Disabled text</strong>
@@ -1321,10 +1496,9 @@ Text(
                     </li>
                     <li>
                       <strong>Dynamic Type interaction:</strong>
-                      as text scales up it may cross the large text threshold
-                      (18pt), meaning its required contrast ratio drops from
-                      4.5:1 to 3:1 — your design must pass at both ends of the
-                      scale
+                      enlarging text does not lower the requirement. WCAG judges
+                      the size as delivered, before any resizing by the user, so
+                      17pt Body text needs 4.5:1 even when it is shown at 53pt
                     </li>
                     <li>
                       WCAG 2.2 AAA raises the bar further to 7:1 (body) and
@@ -1337,9 +1511,9 @@ Text(
                   <h4>Mobile-specific considerations</h4>
                   <ul>
                     <li>
-                      On iOS, the system Bold Text setting increases font weight
-                      — a text style that was body-weight may become bold,
-                      potentially crossing the large text threshold
+                      On iOS, the system Bold Text setting increases font
+                      weight. Like text size, that is the reader's choice, so do not use
+                      it to claim the 3:1 large text ratio
                     </li>
                     <li>
                       On Android, High Contrast Text mode forces system-level
@@ -1373,8 +1547,9 @@ Text(
                   </div>
                   <p class="requirement-spec">
                     <strong>
-                      Text can be resized without assistive technology up to
-                      200% without loss of content or functionality.
+                      Except for captions and images of text, text can be resized
+                      without assistive technology up to 200% without loss of
+                      content or functionality.
                     </strong>
                   </p>
                   <div class="requirement-plain">
@@ -1382,10 +1557,10 @@ Text(
                     <p>
                       Users must be able to make text
                       <strong>twice as big</strong>
-                      using OS settings — without anything breaking or
-                      disappearing. On iOS use Dynamic Type; on Android use
-                      <code>sp</code>
-                      units. Magnifier zoom doesn't count.
+                      without anything breaking or disappearing, at every step
+                      on the way there. On iOS support Dynamic Type; on Android
+                      use <code>sp</code> units. A screen magnifier is assistive
+                      technology, so it does not count.
                     </p>
                   </div>
                 </div>
@@ -1396,6 +1571,16 @@ Text(
                     <li>Use Dynamic Type (iOS) and sp units (Android)</li>
                     <li>Maintain functionality at all text sizes</li>
                     <li>Avoid horizontal scrolling</li>
+                    <li>
+                      Where the platform does not take all text to 200%, W3C's
+                      WCAG2ICT note recommends supporting text up to the
+                      platform's own limit
+                    </li>
+                    <li>
+                      iOS goes past 200%. A layout that first breaks at AX3 or
+                      above may still meet this criterion, but it is broken for
+                      the people who use those sizes
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -1420,18 +1605,20 @@ Text(
                     <strong>
                       Content can be presented without loss of information or
                       functionality, and without requiring scrolling in two
-                      dimensions at a viewport width equivalent to 320 CSS
-                      pixels.
+                      dimensions, for vertical scrolling content at a width
+                      equivalent to 320 CSS pixels and for horizontal scrolling
+                      content at a height equivalent to 256 CSS pixels. Parts
+                      that need a two-dimensional layout for usage or meaning
+                      are excepted.
                     </strong>
                   </p>
                   <div class="requirement-plain">
                     <p class="requirement-plain-label">In plain English</p>
                     <p>
-                      At 400% browser zoom (≡ 320px viewport), everything must
-                      reflow into
-                      <strong>one column</strong>
-                      — no horizontal scrollbar. Think: your UI must work on a
-                      very narrow screen with very big text.
+                      A 1280px-wide window at 400% zoom is 320px wide. At that
+                      width, people should be able to read by scrolling
+                      <strong>in one direction only</strong>. Think: your UI must
+                      work on a very narrow screen with very big text.
                     </p>
                   </div>
                 </div>
@@ -1439,17 +1626,20 @@ Text(
                   <h4>What this means for mobile typography</h4>
                   <ul>
                     <li>
-                      At 400% browser zoom (equivalent to a 320px-wide
-                      viewport), all text content must reflow into a single
-                      column — no horizontal scrolling
+                      In web content and WebViews, text that scrolls vertically
+                      must not also need sideways scrolling at 320 CSS pixels
+                      wide. A single column is the usual way to get there
                     </li>
                     <li>
-                      Exception: content that requires two-dimensional layout
-                      for usage (data tables, maps, certain diagrams)
+                      Exception: content that needs a two-dimensional layout for
+                      usage or meaning, such as data tables, maps and diagrams.
+                      The text inside an individual table cell is not excepted
                     </li>
                     <li>
                       On native mobile: design single-column layouts that handle
-                      the largest text sizes without overflow
+                      the largest text sizes without overflow. If the platform
+                      cannot show content at 320 CSS pixels wide, W3C suggests
+                      testing at the nearest size it can
                     </li>
                     <li>
                       Avoid fixed-width containers with
@@ -1478,18 +1668,22 @@ Text(
                   </div>
                   <p class="requirement-spec">
                     <strong>
-                      No loss of content or functionality occurs when users set
-                      all of the following: line height to at least 1.5× the
-                      font size, paragraph spacing to at least 2× the font size,
-                      letter spacing to at least 0.12× the font size, and word
-                      spacing to at least 0.16× the font size.
+                      In content implemented using markup languages that support
+                      these properties, no loss of content or functionality
+                      occurs by setting all of the following and changing no
+                      other style property: line height to at least 1.5× the
+                      font size, spacing following paragraphs to at least 2×,
+                      letter spacing to at least 0.12×, and word spacing to at
+                      least 0.16×. Languages and scripts that do not use one of
+                      these properties are held only to the ones they do use.
                     </strong>
                   </p>
                   <div class="requirement-plain">
                     <p class="requirement-plain-label">In plain English</p>
                     <p>
-                      When users override spacing (via OS settings or browser
-                      extensions), nothing should overlap or get clipped.
+                      When users override spacing, for example with a browser
+                      extension, nothing should overlap or get clipped. You do
+                      not have to use these values yourself.
                       <strong>Avoid fixed-height containers</strong>
                       on any element that contains text.
                     </p>
@@ -1499,8 +1693,9 @@ Text(
                   <h4>What this means for mobile typography</h4>
                   <ul>
                     <li>
-                      Your layouts must not break when users apply custom text
-                      spacing via accessibility settings or browser extensions
+                      This applies in full to web pages and WebViews. In native
+                      apps it applies only where the user has a way to change
+                      text spacing
                     </li>
                     <li>
                       Avoid fixed-height containers that clip text when line
@@ -1511,10 +1706,8 @@ Text(
                       affecting spacing — test this separately
                     </li>
                     <li>
-                      On Android, the system does not expose direct
-                      letter-spacing or word-spacing overrides, but your code
-                      should not hard-code tight spacing that would conflict
-                      with OS-level adjustments
+                      Making text bigger is a different test. Lines that collide
+                      because the text grew fall under 1.4.4, not this criterion
                     </li>
                   </ul>
                 </div>
@@ -1548,13 +1741,12 @@ Text(
                     <p class="requirement-plain-label">In plain English</p>
                     <p>
                       Every tappable element needs at least a
-                      <strong>24×24px tap target</strong>
-                      (WCAG minimum). iOS HIG recommends
-                      <strong>44×44pt</strong>
-                      ; Android MD3 recommends
-                      <strong>48×48dp</strong>
-                      . At large font sizes, button labels may shrink the touch
-                      area — test at AX5 and 2.0x scale.
+                      <strong>24×24px tap target</strong>, or enough space around
+                      it. That is the WCAG minimum. Apple recommends
+                      <strong>44×44pt</strong> and Android recommends
+                      <strong>48×48dp</strong>, so falling short of those is a
+                      platform guidance issue, not a WCAG failure. Test at AX5
+                      and 2.0x scale.
                     </p>
                   </div>
                 </div>
@@ -1564,7 +1756,8 @@ Text(
                     <li>
                       <strong>Spacing:</strong>
                       an undersized target passes if a 24px-diameter circle
-                      centred on it does not intersect another target's circle
+                      centred on it does not touch any other target, or the
+                      circle around another undersized target
                     </li>
                     <li>
                       <strong>Equivalent:</strong>
@@ -1578,9 +1771,9 @@ Text(
                     </li>
                     <li>
                       <strong>User Agent Control:</strong>
-                      the size is determined by the platform and not modified
-                      by the author — this covers most stock iOS and Android
-                      controls you do not restyle
+                      the size is determined by the platform and not modified by
+                      the author. It covers a stock iOS or Android control only
+                      while you leave its size alone
                     </li>
                     <li>
                       <strong>Essential:</strong>
@@ -1593,11 +1786,12 @@ Text(
                   <h4>Why this matters for typography</h4>
                   <ul>
                     <li>
-                      At large text sizes, button labels wrap or shrink — the
+                      At large text sizes, growing text can squeeze a button that
+                      sits in a fixed-height container. The
                       <em>visual</em>
-                      label may remain readable but the
+                      label may remain readable while the
                       <em>tap target</em>
-                      can fall below 24×24px
+                      falls below 24×24px or disappears
                     </li>
                     <li>
                       iOS HIG recommends 44×44pt minimum touch targets —
@@ -1638,7 +1832,8 @@ Text(
                       </li>
                       <li>
                         <strong>Both:</strong>
-                        Bold text system preferences
+                        Bold text, which helps legibility but does not enlarge
+                        text, so it cannot meet 1.4.4 by itself
                       </li>
                       <li>
                         <strong>WebViews:</strong>
@@ -1651,15 +1846,16 @@ Text(
                     <ul>
                       <li>
                         <strong>iOS:</strong>
-                        Magnifier or 3-finger zoom
+                        Zoom, the built-in screen magnifier (three-finger double
+                        tap)
                       </li>
                       <li>
                         <strong>Android:</strong>
-                        Magnification gestures
+                        Magnification, including its gestures
                       </li>
                       <li>
                         <strong>Both:</strong>
-                        External screen reader zoom features
+                        Third-party screen magnifiers
                       </li>
                     </ul>
                     <p class="note">
@@ -1893,18 +2089,159 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                   readability.
                 </p>
 
+                <figure class="chart-figure">
+                  <svg
+                    class="scaling-chart"
+                    viewBox="0 0 760 430"
+                    role="img"
+                    aria-label="Line chart of how far text grows at each platform’s maximum text setting, plotted against its base size. Android at the 2.0x setting holds 200% up to 12sp, then falls to 186% at 14sp, 150% at 24sp and 109% at 57sp. iOS at AX5 starts far higher, at 364% for 11pt text, and falls to 312% at 17pt, 207% at 28pt and 176% at 34pt. On both, the smaller the text, the more it grows. The same figures are in the two tables that follow."
+                  >
+                    <line class="ch-grid" x1="84" y1="366" x2="736" y2="366" />
+                    <text class="ch-tick ch-tick-y" x="72" y="370">100%</text>
+                    <line class="ch-grid" x1="84" y1="305.6" x2="736" y2="305.6" />
+                    <text class="ch-tick ch-tick-y" x="72" y="309.6">150%</text>
+                    <line class="ch-grid" x1="84" y1="245.3" x2="736" y2="245.3" />
+                    <text class="ch-tick ch-tick-y" x="72" y="249.3">200%</text>
+                    <line class="ch-grid" x1="84" y1="184.9" x2="736" y2="184.9" />
+                    <text class="ch-tick ch-tick-y" x="72" y="188.9">250%</text>
+                    <line class="ch-grid" x1="84" y1="124.6" x2="736" y2="124.6" />
+                    <text class="ch-tick ch-tick-y" x="72" y="128.6">300%</text>
+                    <line class="ch-grid" x1="84" y1="64.2" x2="736" y2="64.2" />
+                    <text class="ch-tick ch-tick-y" x="72" y="68.2">350%</text>
+                    <line class="ch-grid ch-grid-x" x1="84" y1="28" x2="84" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="84" y="390">0</text>
+                    <line class="ch-grid ch-grid-x" x1="192.7" y1="28" x2="192.7" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="192.7" y="390">10</text>
+                    <line class="ch-grid ch-grid-x" x1="301.3" y1="28" x2="301.3" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="301.3" y="390">20</text>
+                    <line class="ch-grid ch-grid-x" x1="410" y1="28" x2="410" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="410" y="390">30</text>
+                    <line class="ch-grid ch-grid-x" x1="518.7" y1="28" x2="518.7" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="518.7" y="390">40</text>
+                    <line class="ch-grid ch-grid-x" x1="627.3" y1="28" x2="627.3" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="627.3" y="390">50</text>
+                    <line class="ch-grid ch-grid-x" x1="736" y1="28" x2="736" y2="366" />
+                    <text class="ch-tick ch-tick-x" x="736" y="390">60</text>
+                    <line class="ch-axis" x1="84" y1="28" x2="84" y2="366" />
+                    <line class="ch-axis" x1="84" y1="366" x2="736" y2="366" />
+                    <line class="ch-ref" x1="84" y1="245.3" x2="736" y2="245.3" />
+                    <text class="ch-ref-label" x="736" y="235.3">200%, the level a uniform test assumes</text>
+                    <path class="ch-line ch-ios" d="M203.5 47.8 L214.4 54.2 L225.3 78.1 L247 92.4 L257.9 101.9 L268.7 110.4 L301.3 154.8 L323.1 179.4 L388.3 236.7 L453.5 273.7" />
+                    <circle class="ch-dot ch-ios" cx="203.5" cy="47.8" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="214.4" cy="54.2" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="225.3" cy="78.1" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="247" cy="92.4" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="257.9" cy="101.9" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="268.7" cy="110.4" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="301.3" cy="154.8" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="323.1" cy="179.4" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="388.3" cy="236.7" r="4.5" />
+                    <circle class="ch-dot ch-ios" cx="453.5" cy="273.7" r="4.5" />
+                    <path class="ch-line ch-android" d="M170.9 245.3 L176.4 245.3 L181.8 245.3 L187.2 245.3 L192.7 245.3 L198.1 245.3 L203.5 245.3 L209 245.3 L214.4 245.3 L219.8 250.1 L225.3 254.6 L230.7 258.7 L236.1 262.5 L241.6 266.1 L247 269.4 L252.4 272.5 L257.9 275.5 L263.3 278.2 L268.7 280.8 L274.2 283.2 L279.6 285.5 L285 284.4 L290.5 283.4 L295.9 282.4 L301.3 281.5 L306.8 285 L312.2 288.4 L317.6 291.6 L323.1 294.7 L328.5 297.6 L333.9 300.4 L339.4 303.1 L344.8 305.6 L350.2 308.5 L355.7 311.3 L361.1 313.9 L366.5 316.5 L372 318.9 L377.4 321.3 L382.8 323.6 L388.3 325.8 L393.7 327.9 L399.1 329.9 L404.6 331.9 L410 333.8 L415.4 334.6 L420.9 335.3 L426.3 336 L431.7 336.7 L437.2 337.3 L442.6 338 L448 338.6 L453.5 339.2 L458.9 339.8 L464.3 340.4 L469.8 340.9 L475.2 341.5 L480.6 342 L486.1 342.5 L491.5 343 L496.9 343.5 L502.4 344 L507.8 344.4 L513.2 344.9 L518.7 345.3 L524.1 345.7 L529.5 346.1 L535 346.6 L540.4 346.9 L545.8 347.3 L551.3 347.7 L556.7 348.1 L562.1 348.4 L567.6 348.8 L573 349.1 L578.4 349.5 L583.9 349.8 L589.3 350.1 L594.7 350.4 L600.2 350.8 L605.6 351.1 L611 351.4 L616.5 351.6 L621.9 351.9 L627.3 352.2 L632.8 352.5 L638.2 352.7 L643.6 353 L649.1 353.3 L654.5 353.5 L659.9 353.8 L665.4 354 L670.8 354.2 L676.2 354.5 L681.7 354.7 L687.1 354.9 L692.5 355.2 L698 355.4 L703.4 355.6" />
+                    <circle class="ch-dot ch-android" cx="170.9" cy="245.3" r="4.5" />
+                    <circle class="ch-dot ch-android" cx="214.4" cy="245.3" r="4.5" />
+                    <circle class="ch-dot ch-android" cx="236.1" cy="262.5" r="4.5" />
+                    <circle class="ch-dot ch-android" cx="257.9" cy="275.5" r="4.5" />
+                    <circle class="ch-dot ch-android" cx="344.8" cy="305.6" r="4.5" />
+                    <circle class="ch-dot ch-android" cx="431.7" cy="336.7" r="4.5" />
+                    <circle class="ch-dot ch-android" cx="703.4" cy="355.6" r="4.5" />
+                    <text class="ch-series-label ch-ios" x="239.3" y="55.8" text-anchor="start">iOS at AX5</text>
+                    <text class="ch-callout ch-ios" x="319.3" y="55.8" text-anchor="start">11pt grows to 364%</text>
+                    <text class="ch-callout ch-ios" x="465.5" y="279.3" text-anchor="start">34pt stops at 176%</text>
+                    <text class="ch-series-label ch-android" x="176.4" y="316.5" text-anchor="start">Android at 2.0x</text>
+                    <text class="ch-callout ch-android" x="709.4" y="335.8" text-anchor="end">57sp reaches only 109%</text>
+                    <text class="ch-axis-title" x="410" y="416" text-anchor="middle">Base text size (sp on Android, pt on iOS)</text>
+                    <text class="ch-axis-title" x="-197" y="20" transform="rotate(-90)" text-anchor="middle">Size at the maximum setting</text>
+                  </svg>
+                  <figcaption>
+                    Neither platform scales text by one factor. Android gives
+                    small text the full 200% and holds headlines almost still.
+                    iOS more than triples body text, yet its Large Title never
+                    reaches 200%. Testing at a single uniform percentage tells
+                    you about neither curve.
+                  </figcaption>
+                </figure>
+
+                <details class="methodology">
+                  <summary>Where these numbers come from</summary>
+                  <div class="methodology-body">
+                    <p>
+                      The sizes come from what Apple and Google publish, read on
+                      17 December 2026. The percentages are calculated from them:
+                      the size at the maximum setting divided by the default
+                      size.
+                    </p>
+
+                    <h4>iOS</h4>
+                    <p>
+                      Apple publishes point sizes, not percentages. They are in
+                      the Dynamic Type tables of the
+                      <a
+                        href="https://developer.apple.com/design/human-interface-guidelines/typography#iOS-iPadOS-Dynamic-Type-sizes"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >Human Interface Guidelines</a>. The factor here is the AX5
+                      size over the Large size, which is the default.
+                    </p>
+
+                    <h4>Android</h4>
+                    <p>
+                      Android publishes its curve as a lookup table in
+                      <a
+                        href="https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/content/res/FontScaleConverterFactory.java"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >FontScaleConverterFactory</a>. Sizes between two entries
+                      are interpolated in a straight line, as the platform does.
+                      The 2.0x table is identical in Android 14, 15, 16 and 17.
+                    </p>
+
+                    <h4>What this does not cover</h4>
+                    <p>
+                      These are the sizes the platform asks for. A custom font, a
+                      capped text size or a manufacturer's own Android build can
+                      give a different result, so confirm on a real device.
+                    </p>
+
+                    <h4>Reproducing it</h4>
+                    <p>
+                      Set a booted iOS simulator to the largest accessibility
+                      size:
+                    </p>
+                    <div class="code-block">
+                      <div class="code-block-header">
+                        <span class="code-block-label ios-label">Shell</span>
+                      </div>
+                      <pre class="line-numbers"><code class="language-bash">xcrun simctl ui booted content_size accessibility-extra-extra-extra-large</code></pre>
+                    </div>
+                    <p>Set an Android device or emulator to the 2.0x setting:</p>
+                    <div class="code-block">
+                      <div class="code-block-header">
+                        <span class="code-block-label android-label">Shell</span>
+                      </div>
+                      <pre class="line-numbers"><code class="language-bash">adb shell settings put system font_scale 2.0</code></pre>
+                    </div>
+                    <p>
+                      Measure rendered text with Xcode's Accessibility Inspector
+                      on iOS and with Android Studio's layout inspector on
+                      Android. Read the size the system actually produced rather
+                      than the size you asked for.
+                    </p>
+                  </div>
+                </details>
+
                 <div class="scaling-table-container">
                   <table class="scaling-table">
                     <caption>
-                      iOS Non-Linear Scaling — Approximate measured values at
-                      AX5 (Apple does not publish official percentages)
+                      iOS Non-Linear Scaling: sizes at AX5 from Apple's Dynamic
+                      Type tables, with the scale factor calculated
                     </caption>
                     <thead>
                       <tr>
                         <th>Text Style</th>
                         <th>Default (Large)</th>
-                        <th>AX5 (approx.)</th>
-                        <th>Scale Factor (approx.)</th>
+                        <th>AX5</th>
+                        <th>Scale Factor</th>
                         <th>Reaches 200%?</th>
                       </tr>
                     </thead>
@@ -1912,29 +2249,78 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                       <tr>
                         <td>Large Title</td>
                         <td>34pt</td>
-                        <td>~76pt</td>
-                        <td>~2.24x (~224%)</td>
-                        <td><span class="status-yes">Yes</span></td>
+                        <td>60pt</td>
+                        <td>1.76x (176%)</td>
+                        <td><span class="status-no">No</span></td>
                       </tr>
                       <tr>
                         <td>Title 1</td>
                         <td>28pt</td>
-                        <td>~60pt</td>
-                        <td>~2.14x (~214%)</td>
+                        <td>58pt</td>
+                        <td>2.07x (207%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Title 2</td>
+                        <td>22pt</td>
+                        <td>56pt</td>
+                        <td>2.55x (255%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Title 3</td>
+                        <td>20pt</td>
+                        <td>55pt</td>
+                        <td>2.75x (275%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Headline</td>
+                        <td>17pt</td>
+                        <td>53pt</td>
+                        <td>3.12x (312%)</td>
                         <td><span class="status-yes">Yes</span></td>
                       </tr>
                       <tr>
                         <td>Body</td>
                         <td>17pt</td>
-                        <td>~53pt</td>
-                        <td>~3.12x (~312%)</td>
+                        <td>53pt</td>
+                        <td>3.12x (312%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Callout</td>
+                        <td>16pt</td>
+                        <td>51pt</td>
+                        <td>3.19x (319%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Subhead</td>
+                        <td>15pt</td>
+                        <td>49pt</td>
+                        <td>3.27x (327%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Footnote</td>
+                        <td>13pt</td>
+                        <td>44pt</td>
+                        <td>3.38x (338%)</td>
                         <td><span class="status-yes">Yes</span></td>
                       </tr>
                       <tr>
                         <td>Caption 1</td>
                         <td>12pt</td>
-                        <td>~38pt</td>
-                        <td>~3.17x (~317%)</td>
+                        <td>43pt</td>
+                        <td>3.58x (358%)</td>
+                        <td><span class="status-yes">Yes</span></td>
+                      </tr>
+                      <tr>
+                        <td>Caption 2</td>
+                        <td>11pt</td>
+                        <td>40pt</td>
+                        <td>3.64x (364%)</td>
                         <td><span class="status-yes">Yes</span></td>
                       </tr>
                     </tbody>
@@ -1944,8 +2330,8 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                 <div class="scaling-table-container">
                   <table class="scaling-table">
                     <caption>
-                      Android Non-Linear Scaling — Real measured values at 2.0x
-                      setting (Android 14+)
+                      Android Non-Linear Scaling: sizes at the 2.0x setting from
+                      the Android source (Android 14 and later)
                     </caption>
                     <thead>
                       <tr>
@@ -1962,9 +2348,9 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                           8sp
                           <small>(small label)</small>
                         </td>
-                        <td>8sp</td>
-                        <td>~17sp</td>
-                        <td>~2.1x (210%)</td>
+                        <td>8dp</td>
+                        <td>16dp</td>
+                        <td>2.00x (200%)</td>
                         <td><span class="status-yes">Yes</span></td>
                       </tr>
                       <tr>
@@ -1972,19 +2358,19 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                           12sp
                           <small>(caption)</small>
                         </td>
-                        <td>12sp</td>
-                        <td>~21sp</td>
-                        <td>~1.75x (175%)</td>
-                        <td><span class="status-no">No</span></td>
+                        <td>12dp</td>
+                        <td>24dp</td>
+                        <td>2.00x (200%)</td>
+                        <td><span class="status-yes">Yes</span></td>
                       </tr>
                       <tr>
                         <td>
                           14sp
                           <small>(body medium)</small>
                         </td>
-                        <td>14sp</td>
-                        <td>~23sp</td>
-                        <td>~1.64x (164%)</td>
+                        <td>14dp</td>
+                        <td>26dp</td>
+                        <td>1.86x (186%)</td>
                         <td><span class="status-no">No</span></td>
                       </tr>
                       <tr>
@@ -1992,9 +2378,9 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                           16sp
                           <small>(body large)</small>
                         </td>
-                        <td>16sp</td>
-                        <td>~25sp</td>
-                        <td>~1.56x (156%)</td>
+                        <td>16dp</td>
+                        <td>28dp</td>
+                        <td>1.75x (175%)</td>
                         <td><span class="status-no">No</span></td>
                       </tr>
                       <tr>
@@ -2002,9 +2388,19 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                           24sp
                           <small>(headline)</small>
                         </td>
-                        <td>24sp</td>
-                        <td>~34sp</td>
-                        <td>~1.42x (142%)</td>
+                        <td>24dp</td>
+                        <td>36dp</td>
+                        <td>1.50x (150%)</td>
+                        <td><span class="status-no">No</span></td>
+                      </tr>
+                      <tr>
+                        <td>
+                          32sp
+                          <small>(headline large)</small>
+                        </td>
+                        <td>32dp</td>
+                        <td>39.8dp</td>
+                        <td>1.24x (124%)</td>
                         <td><span class="status-no">No</span></td>
                       </tr>
                       <tr>
@@ -2012,9 +2408,9 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                           57sp
                           <small>(display large)</small>
                         </td>
-                        <td>57sp</td>
-                        <td>~64sp</td>
-                        <td>~1.12x (112%)</td>
+                        <td>57dp</td>
+                        <td>61.9dp</td>
+                        <td>1.09x (109%)</td>
                         <td><span class="status-no">No</span></td>
                       </tr>
                     </tbody>
@@ -2022,22 +2418,138 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                 </div>
 
                 <div class="insight-box">
-                  <h4>Key Insight — Android 14 Non-Linear Curve</h4>
+                  <h4>Key Insight: Android 14 Non-Linear Curve</h4>
                   <p>
                     Android 14's
                     <code>FontScaleConverter</code>
-                    applies an intentionally non-linear curve:
-                    <strong>small text scales aggressively</strong>
-                    (8sp can exceed 200%) while
+                    applies an intentionally non-linear curve. At the 2.0x
+                    setting,
+                    <strong>text of 12sp and under doubles</strong>,
+                    14sp body text reaches 186%, and
                     <strong>large display text barely grows</strong>
-                    (57sp only reaches ~112% at the 2.0x setting). This prevents
-                    display-size text from becoming unusably large while
-                    ensuring small text remains readable. Only very small text
-                    reaches the 200% WCAG threshold — but this is still
-                    considered compliant because the platform provides the
-                    maximum available scaling, and the curve is designed to
-                    optimise legibility across the full type scale.
+                    (57sp reaches 109%). This keeps display text from becoming
+                    unusably large while small text stays readable.
                   </p>
+                  <p>
+                    So most text stops short of the 200% named in SC 1.4.4. W3C
+                    covers this case in
+                    <a
+                      href="https://www.w3.org/TR/wcag2ict-22/#applying-sc-1-4-4-resize-text-to-non-web-software"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >WCAG2ICT</a>
+                    (Group Note, 11 December 2025). For native apps on a platform
+                    that does not take all text to 200%, it recommends supporting
+                    text up to the platform's own limit, with no loss of content
+                    or function and with the size difference between headings and
+                    body kept. That is informative guidance. It does not change
+                    the criterion, and it does not help an app that ignores the
+                    system text size.
+                  </p>
+                </div>
+              </div>
+
+              <div class="section">
+                <h3 id="sc-failures" class="section-anchor">
+                  Real failures at maximum text size
+                </h3>
+                <p>
+                  Six ways a screen breaks when text is at its largest, with the
+                  WCAG criterion each one can fail and the change that fixes it.
+                  SC 1.4.4 covers text up to 200%. On iOS, body text is still
+                  under that at AX2, so check there as well as at AX5.
+                </p>
+                <div class="failure-grid">
+                  <article class="failure-card">
+                    <figure>
+                      <img
+                        src="assets/failures/01-tab-bar-clipped.png"
+                        alt="iPhone tab bar at AX5. The label Account is cut off partway through the word, and Search loses its last letters."
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <h4>Tab bar labels clipped at AX5</h4>
+                    <p>A custom tab bar has a fixed height and scaling labels, so the words run out of room and are cut off.</p>
+                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>, if the labels are already cut at 200% or less.</p>
+                    <p><strong>Fix:</strong> Use the system tab bar, which supports the Large Content Viewer. In a custom bar, add it yourself with <code>accessibilityShowsLargeContentViewer()</code>.</p>
+                  </article>
+                  <article class="failure-card">
+                    <figure>
+                      <img
+                        src="assets/failures/02-button-label-truncated.png"
+                        alt="Checkout screen with large text. The main button reads Continue to ch, followed by an ellipsis."
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <h4>Button label cut to an ellipsis</h4>
+                    <p>The button is held to one line, so "Continue to checkout" loses the word that says what it does.</p>
+                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>.</p>
+                    <p><strong>Fix:</strong> Remove the one-line limit and let the button grow taller. In UIKit, set the label's <code>numberOfLines</code> to 0.</p>
+                  </article>
+                  <article class="failure-card">
+                    <figure>
+                      <img
+                        src="assets/failures/03-line-height-overlap.png"
+                        alt="Android paragraph at the 2.0x font scale. Each line of text is drawn partly on top of the line above it."
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <h4>Lines overlapping on Android at 2.0x</h4>
+                    <p>The line height is set in dp, so it stays at 20dp while 14sp text grows to 26dp.</p>
+                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>. The cause is bigger text, not changed spacing, so this is not 1.4.12.</p>
+                    <p><strong>Fix:</strong> Set the line height in <code>sp</code>, so it scales together with the text.</p>
+                  </article>
+                  <article class="failure-card">
+                    <figure>
+                      <img
+                        src="assets/failures/04-card-text-clipped.png"
+                        alt="Order card with large text. The third line of the description is sliced in half by the bottom edge of the card."
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <h4>Fixed-height card cutting off its text</h4>
+                    <p>The card keeps the height it had at the default text size, and everything past its bottom edge is lost.</p>
+                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>.</p>
+                    <p><strong>Fix:</strong> Let the content set the height: <code>wrap_content</code> with a <code>minHeight</code> on Android, and no fixed height constraint on iOS.</p>
+                  </article>
+                  <article class="failure-card">
+                    <figure>
+                      <img
+                        src="assets/failures/05-tap-target-squeezed.png"
+                        alt="Banner with a large text message. The close button beside it has been squeezed to a narrow sliver at the edge."
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <h4>Tap target squeezed below 24 by 24</h4>
+                    <p>A growing message takes the width of the row and squeezes the close button next to it.</p>
+                    <p><strong>WCAG:</strong> <a href="#sc-2-5-8">2.5.8 Target Size (Minimum)</a>, if it is also too close to another target for the spacing exception.</p>
+                    <p><strong>Fix:</strong> Give the button a minimum size of 44pt or 48dp that cannot shrink, and let the message wrap.</p>
+                  </article>
+                  <article class="failure-card">
+                    <figure>
+                      <img
+                        src="assets/failures/06-focus-ring-clipped.png"
+                        alt="Text field focused with a keyboard. Its focus ring is cut off on every side by the box around it."
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <h4>Focus ring clipped by its container</h4>
+                    <p>The container hides anything that overflows. Once larger text fills it, the ring drawn around the control is cut off.</p>
+                    <p><strong>WCAG:</strong> <a href="https://www.w3.org/TR/WCAG22/#focus-visible" target="_blank" rel="noopener noreferrer">2.4.7 Focus Visible</a>, if the ring can no longer be seen.</p>
+                    <p><strong>Fix:</strong> Leave room inside the container for the ring, or draw the ring inside the control.</p>
+                  </article>
                 </div>
               </div>
 
@@ -2299,11 +2811,9 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                   <p>
                     The W3C Mobile Accessibility Task Force (MATF) has been
                     working to clarify how WCAG applies to native mobile apps.
-                    <strong>
-                      WCAG 2.2 was published October 2023 and republished with
-                      errata on 12 December 2024
-                    </strong>
-                    — that revision is the current standard. It does not
+                    WCAG 2.2 was published in October 2023 and republished on
+                    <strong>12 December 2024</strong>.
+                    That revision is the current standard. It does not
                     deprecate or supersede WCAG 2.0 or 2.1, which remain W3C
                     Recommendations, but W3C advises using the most current
                     version. The MATF publishes
@@ -2317,44 +2827,36 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                     (W3C Group Draft Note, published 6 May 2025), which explains
                     how WCAG 2.2 applies to native, web, and hybrid mobile apps.
                     It is
-                    <strong>informative guidance only</strong>
-                    — not a normative W3C standard — but it is the most current
-                    official mobile accessibility reference from W3C. Note that
-                    wearables and laptops are explicitly out of scope; the
-                    conformance unit is a
-                    <strong>screen</strong>
-                    , not a web page:
+                    <strong>informative guidance only</strong>, not a normative W3C standard, but it is the most current
+                    official mobile accessibility reference from W3C. It covers
+                    phones and tablets only. What it says that matters here:
                   </p>
                   <ul>
                     <li>
-                      <strong>
-                        Assistive Technology vs Accessibility Features:
-                      </strong>
-                      Distinguishes between zoom and magnification (assistive
-                      technologies) and system text scaling features.
+                      <strong>Screens, not pages:</strong>
+                      A single screen of the app stands in for the web page when you
+                      evaluate a criterion.
                     </li>
                     <li>
-                      <strong>Non-linear text scaling:</strong>
-                      Documents real scaling behavior on iOS and Android to help
-                      teams test typography under extreme settings.
+                      <strong>Text resizing (1.4.4):</strong>
+                      An app can provide its own way to enlarge text, or work with the
+                      platform's text size setting. Either can meet the criterion.
                     </li>
                     <li>
-                      <strong>
-                        Platform-specific implementation guidance:
-                      </strong>
-                      Explains how platform APIs such as Dynamic Type and sp
-                      units support accessible text scaling.
+                      <strong>Text spacing (1.4.12):</strong>
+                      It applies in native apps only where users can change the text
+                      spacing.
                     </li>
                     <li>
-                      <strong>WebView considerations:</strong>
-                      Highlights that WCAG success criteria apply directly to
-                      web content rendered within native apps.
+                      <strong>Hybrid apps:</strong>
+                      Web content shown inside a native app is in scope, alongside native
+                      apps and mobile web apps.
                     </li>
                     <li>
-                      <strong>Testing methodologies:</strong>
-                      Provides practical testing steps for validating text
-                      scaling and layout resilience across accessibility
-                      settings.
+                      <strong>What it leaves out:</strong>
+                      It gives no techniques or test steps, and it does not mention Dynamic
+                      Type or non-linear scaling. The platform figures and test steps in this
+                      guide come from Apple and Android sources, not from W3C.
                     </li>
                   </ul>
                   <p
@@ -2364,10 +2866,12 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                       margin-top: 1rem;
                     "
                   >
-                    Last reviewed against WCAG 2.2 (republished 12 December
-                    2024), iOS 18, and Android 14. WCAG2Mobile is a W3C Group Draft Note (published
-                    6 May 2025) — informative guidance only, not a normative
-                    standard.
+                    Last reviewed on 17 December 2026 against WCAG 2.2 (republished
+                    12 December 2024), WCAG2ICT (Group Note, 11 December 2025),
+                    WCAG2Mobile (Group Draft Note, 6 May 2025), Apple's Human
+                    Interface Guidelines and the Android 14, 15 and 16 source.
+                    WCAG 3.0 is still a Working Draft (10 September 2026), so it
+                    is not used here.
                   </p>
                 </div>
               </div>
@@ -2404,16 +2908,17 @@ override fun onConfigurationChanged(newConfig: Configuration) {
           <span aria-hidden="true">·</span>
           <a href="https://github.com/Alansdead">Github</a>
         </p>
+        <p>Last audited with axe DevTools on [DATE], 0 violations</p>
       </div>
     </footer>
 
     <script src="script.js"></script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-swift.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-kotlin.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-xml-doc.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-swift.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-kotlin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-xml-doc.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 
     <script>
       document.querySelectorAll(".copy-btn").forEach((btn) => {

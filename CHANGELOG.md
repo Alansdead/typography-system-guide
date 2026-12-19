@@ -2,13 +2,53 @@
 
 ---
 
+## [4.0, unreleased]
+
+**Currency update, 19 December 2026**
+
+- Android 17: the 2.0x font scale table in `FontScaleConverterFactory` on the `android-17.0.0_r2` release tag matches the guide's table, so the Android scaling note and README now say Android 14 to 17. The "Last reviewed" footnote is unchanged, because the full review was on 17 December.
+- Prism updated from 1.29.0 to 1.30.0, which fixes a security issue (CVE-2024-53382).
+- Corrected the 22 September 2026 entry below: W3C lists every correction in the December 2024 WCAG 2.2 republication as editorial.
+- WCAG2Mobile: W3C has not yet published the new draft planned for late 2026, so the MATF section still describes the 6 May 2025 Group Draft Note.
+
+**Accessibility audit of this page**
+
+- At 320px wide, the page scrolled sideways with text at 200% (SC 1.4.4) and with WCAG text spacing applied (SC 1.4.12). Both now fit, on every tab.
+- The tab strip wraps its labels, and stops being sticky on very small or heavily zoomed screens, where it would cover the content.
+- The scaling tables can be scrolled by keyboard, and are only a Tab stop while they scroll.
+- Only the selected page tab is a Tab stop from the first load. Before, all three were until one was chosen.
+- Scrolling to a section, a search result or the top of the page now respects reduced motion.
+- Copy buttons and checkboxes are at least 24px, and the search field has a clear focus ring.
+- Playground: the iOS resilient tab bar now keeps its label size and shows the Large Content Viewer from AX1 up, like the system tab bar. Two kinds of clipping that the results panel missed are now detected and fixed.
+- Added a "Last audited" line to the footer.
+
+**Failure gallery**
+
+- New section, "Real failures at maximum text size": six cards, each with the WCAG criterion it can fail and the fix. The images in `assets/failures/` are placeholders.
+- Fixed the dark theme's card shadow, which referred to itself and never drew.
+
+**Accuracy pass: every WCAG claim and scaling figure rechecked against its source on 17 December 2026**
+
+- **iOS scaling table**: replaced with the sizes in Apple's Dynamic Type tables, now for all 11 text styles. Large Title at AX5 is 60pt (176%), not about 76pt (224%), so it does not reach 200%. Caption 1 is 43pt (358%), not about 38pt (317%). Title 1 is 58pt (207%), not about 60pt (214%). Body was right.
+- **Android scaling table**: replaced with the values in `FontScaleConverterFactory`, identical in Android 14, 15 and 16. 14sp reaches 186%, not 164%. 57sp reaches 109%, not 112%. 8sp and 12sp reach exactly 200%. The old figures were labelled as measured and did not match the platform.
+- **SC 1.4.3**: the large text threshold was given in iOS points. 18 point is 24 CSS pixels, so it is 24pt on iOS and 24sp on Android. Also removed the claim that enlarging text lowers the required ratio: WCAG judges the size as delivered.
+- **SC 1.4.4**: added the exception for captions and images of text. The "still considered compliant" claim for Android now cites WCAG2ICT (Group Note, 11 December 2025).
+- **SC 1.4.10**: added the 256 CSS pixel height condition, and the full exception.
+- **SC 1.4.12**: added the markup language scope and the language exception. It does not cover text that collides because it was enlarged, which is 1.4.4.
+- **SC 2.5.8**: the Spacing exception also requires the circle to stay clear of other targets, not only their circles. 44pt and 48dp are platform guidance, not the criterion.
+- **WCAG2Mobile**: the summary listed non-linear scaling data, platform API guidance and test steps that the document does not contain. Replaced with what it does say.
+- **This page's own accessibility**: the Accessibility tab scrolled sideways at 320px wide, and one Android code sample fell to 3.46:1 in the light theme. Both fixed.
+- Large Title is Regular weight in Apple's table, not Bold.
+
+---
+
 ## [2026-09-22]
 
 **WCAG currency pass — verified against the live W3C specs**
 
 - Confirmed WCAG 2.2 is still the newest released version: W3C Recommendation, republished 12 December 2024. WCAG 3.0 remains a W3C Working Draft (latest 10 September 2026), so there is nothing newer to target.
 - Confirmed WCAG2Mobile is still a W3C Group Draft Note published 6 May 2025 — the existing label and caveat were already correct.
-- Updated the WCAG 2.2 publication date in three places (accessibility intro card, MATF section, review footnote) from "October 2023" to note the 12 December 2024 republication. That errata release was not purely editorial: it modified the definitions of *single pointer*, *used in an unusual or restricted way*, *motion animation*, and *programmatically determined*, and reformatted Target Size (Minimum) — one of the criteria this guide covers.
+- Updated the WCAG 2.2 publication date in three places (accessibility intro card, MATF section, review footnote) from "October 2023" to note the 12 December 2024 republication. W3C lists every correction in that republication as editorial. They include wording changes to the definitions of *single pointer*, *used in an unusual or restricted way*, *motion animation* and *programmatically determined*, and the list formatting of Target Size (Minimum).
 - Corrected the MATF section's claim that WCAG 2.2 supersedes WCAG 2.1. The spec states the opposite: publishing 2.2 "does not deprecate or supersede WCAG 2.0 or WCAG 2.1", both of which remain W3C Recommendations. W3C advises using the most current version rather than treating older ones as withdrawn.
 - **SC 2.5.8** — the requirement previously named two exceptions ("spacing is sufficient or the target is inline text"). The criterion defines five. Added a "The five exceptions" subsection covering Spacing, Equivalent, Inline, User Agent Control, and Essential. User Agent Control matters most on mobile: stock iOS and Android controls the author does not restyle are exempt.
 - **SC 1.4.3** — added the two missing exceptions alongside the existing disabled-text note: incidental text (decorative, not visible, or part of a picture with other significant content) and logotypes.

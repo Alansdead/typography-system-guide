@@ -4,8 +4,9 @@ const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 document.addEventListener('DOMContentLoaded', () => {
   const tocSync = setupToc();
   setupTabs(tocSync);
-  setupIosScaler();
-  setupAndroidScaler();
+  setupPlayground('ios');
+  setupPlayground('android');
+  setupScrollRegions();
   setupChecklist();
   setupSmoothScroll();
   setupSearch();
@@ -58,61 +59,331 @@ function setupTabs(onChange) {
   });
 }
 
-function buildDemos(prefix, baseSizes) {
-  return Object.entries(baseSizes).map(([key, base]) => ({
-    el: $(`#${prefix}-${key}-demo`),
-    base,
-  }));
+/* ------------------------------------------------------------------ *
+ * Component playground
+ *
+ * Two screens with identical content, one built on fixed heights and
+ * single-line labels, one built to let content decide its own size. Every
+ * failure reported to the reader is measured from the laid-out DOM, so the
+ * panel cannot claim a break the browser did not actually produce.
+ * ------------------------------------------------------------------ */
+
+const PLAYGROUND_DATA = {
+  ios: {
+    steps: ['xSmall', 'Small', 'Medium', 'Large (Default)', 'xLarge', 'xxLarge',
+      'xxxLarge', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'],
+    defaultIndex: 3,
+    // Point sizes per step, from the Dynamic Type tables in Apple's Human
+    // Interface Guidelines. One entry for each step above, in order.
+    styles: {
+      title3: [17, 18, 19, 20, 22, 24, 26, 31, 37, 43, 49, 55],
+      headline: [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53],
+      body: [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53],
+      subhead: [12, 13, 14, 15, 17, 19, 21, 25, 30, 36, 42, 49],
+      caption2: [11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 40],
+    },
+    // The iOS system tab bar keeps its labels at one size and offers the Large
+    // Content Viewer from AX1 up. The resilient screen does the same.
+    largeContentFrom: 7,
+    guidance: { size: 44, unit: 'pt', label: 'Apple guidance, not WCAG' },
+    roles: {
+      topbar: 'headline', cardTitle: 'title3', cardBody: 'body', button: 'body',
+      rowLabel: 'body', rowMeta: 'subhead', tabLabel: 'caption2',
+    },
+  },
+  android: {
+    steps: ['0.85x', '1.0x (Default)', '1.15x', '1.3x', '1.5x', '1.8x', '2.0x'],
+    settings: [0.85, 1, 1.15, 1.3, 1.5, 1.8, 2],
+    defaultIndex: 1,
+    // Lookup tables from FontScaleConverterFactory in the Android source.
+    fromSp: [8, 10, 12, 14, 18, 20, 24, 30, 100],
+    toDp: {
+      1.15: [9.2, 11.5, 13.8, 16.4, 19.8, 21.8, 25.2, 30, 100],
+      1.3: [10.4, 13, 15.6, 18.8, 21.6, 23.6, 26.4, 30, 100],
+      1.5: [12, 15, 18, 22, 24, 26, 28, 30, 100],
+      1.8: [14.4, 18, 21.6, 24.4, 27.6, 30.8, 32.8, 34.8, 100],
+      2: [16, 20, 24, 26, 30, 34, 36, 38, 100],
+    },
+    guidance: { size: 48, unit: 'dp', label: 'Android guidance, not WCAG' },
+    roles: { topbar: 22, cardTitle: 16, cardBody: 14, button: 14, rowLabel: 16, rowMeta: 12, tabLabel: 12 },
+  },
+};
+
+// The curve is the whole point: every role looks up its own size, so nothing
+// here is a single page-wide multiplier. Android interpolates between the
+// published points the same way the platform does.
+function sizeAt(data, role, index) {
+  const base = data.roles[role];
+  if (data.styles) return data.styles[base][index];
+
+  const setting = data.settings[index];
+  const to = data.toDp[setting];
+  if (!to) return base * setting;
+
+  const from = data.fromSp;
+  const upper = from.findIndex(sp => sp >= base);
+  if (from[upper] === base) return to[upper];
+  const lower = upper - 1;
+  const along = (base - from[lower]) / (from[upper] - from[lower]);
+  return to[lower] + (to[upper] - to[lower]) * along;
 }
 
-function setupIosScaler() {
-  const slider = $('#ios-scale');
-  const out = $('#ios-scale-value');
+function setupPlayground(platform) {
+  const data = PLAYGROUND_DATA[platform];
+  const slider = $(`#${platform}-pg-scale`);
   if (!slider) return;
 
-  const labels = ['xSmall', 'Small', 'Medium', 'Large (Default)', 'xLarge', 'xxLarge',
-    'xxxLarge', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'];
-  const factors = [0.8, 0.9, 0.95, 1, 1.15, 1.3, 1.5, 1.7, 1.9, 2.1, 2.35, 2.65];
+  const value = $(`#${platform}-pg-scale-value`);
+  const phone = $(`#${platform}-pg-phone`);
+  const body = $(`#${platform}-pg-body`);
+  const report = $(`#${platform}-pg-report`);
+  const modes = $$(`input[name="${platform}-pg-mode"]`);
+  const roleEls = $$('[data-role]', phone);
 
-  const demos = buildDemos('ios', {
-    large: 2.125, title1: 1.75, title2: 1.375, headline: 1.0625,
-    body: 1.0625, callout: 1, footnote: 0.8125, caption: 0.75,
-  });
+  const isLaidOut = el => el.getClientRects().length > 0;
+  const overflowsX = el => el.scrollWidth > el.clientWidth + 1;
+  const overflowsY = el => el.scrollHeight > el.clientHeight + 1;
 
-  function update() {
-    const i = Number(slider.value);
-    out.textContent = labels[i];
-    slider.setAttribute('aria-valuetext', labels[i]);
-    for (const { el, base } of demos) {
-      if (el) el.style.fontSize = base * factors[i] + 'rem';
+  // Each check names the text it depends on, so a break can be placed on
+  // either side of the 200% that SC 1.4.4 covers.
+  const CHECKS = [
+    {
+      sel: '.pg-card',
+      role: 'cardBody',
+      test: el => overflowsX(el) || overflowsY(el),
+      say: () => 'The order card clips its own content: the text no longer fits the size the card was given.',
+    },
+    {
+      sel: '.pg-btn',
+      role: 'button',
+      test: el => isLaidOut(el) && el.clientHeight === 0,
+      say: () => 'The button is gone. The card has a fixed height, so the growing text squeezed it down to nothing.',
+    },
+    {
+      sel: '.pg-btn',
+      role: 'button',
+      test: el => el.clientHeight > 0 && overflowsX(el),
+      say: () => 'The button label is cut off, because it has no room to wrap or grow.',
+    },
+    {
+      sel: '.pg-row',
+      role: 'rowLabel',
+      test: overflowsX,
+      say: n => `${n} of 3 list rows ${n === 1 ? 'cuts its' : 'cut their'} text off at the edge of the row.`,
+    },
+    {
+      sel: '.pg-tab-label',
+      role: 'tabLabel',
+      test: el => overflowsX(el) || el.offsetWidth > el.parentElement.clientWidth + 1,
+      say: n => `${n} of 4 tab labels ${n === 1 ? 'is' : 'are'} truncated.`,
+    },
+    {
+      sel: '[data-role]',
+      role: 'cardBody',
+      test: el => {
+        const cs = getComputedStyle(el);
+        const lh = parseFloat(cs.lineHeight);
+        // A single line has no neighbour to collide with.
+        return lh < parseFloat(cs.fontSize) && el.scrollHeight > lh * 1.5;
+      },
+      say: n => `Lines of text collide in ${n} ${n === 1 ? 'place' : 'places'}: the line height is pinned and the text has outgrown it.`,
+    },
+    {
+      sel: '.pg-btn, .pg-row, .pg-tab',
+      label: data.guidance.label,
+      test: el => {
+        const { height } = el.getBoundingClientRect();
+        return height > 0 && height < data.guidance.size - 0.5;
+      },
+      say: n => `${n} ${n === 1 ? 'target is' : 'targets are'} shorter than the recommended ${data.guidance.size}${data.guidance.unit}.`,
+    },
+  ];
+
+  function applySizes(index) {
+    const systemTabs = data.largeContentFrom && phone.classList.contains('is-resilient');
+    for (const el of roleEls) {
+      const { role } = el.dataset;
+      const step = systemTabs && role === 'tabLabel' ? data.defaultIndex : index;
+      el.style.fontSize = `${sizeAt(data, role, step).toFixed(2)}px`;
     }
   }
 
-  slider.addEventListener('input', update);
-  update();
-}
+  const hitsFor = check => $$(check.sel, phone).filter(check.test);
 
-function setupAndroidScaler() {
-  const slider = $('#android-scale');
-  const out = $('#android-scale-value');
-  if (!slider) return;
+  // SC 1.4.4 asks for text up to 200%. iOS goes well past that, so a layout
+  // can break at AX5 and still meet the criterion. Walk the steps once per
+  // layout and note which checks already fail at 200% or less.
+  const failsBy200 = new Map();
 
-  const demos = buildDemos('android', {
-    display: 3.5625, headline: 2, title: 1, body: 1, label: 0.6875,
-  });
+  function checksFailingBy200(mode) {
+    const key = `${mode}|${phone.clientWidth}`;
+    if (!failsBy200.has(key)) {
+      const failing = new Set();
+      data.steps.forEach((_, i) => {
+        applySizes(i);
+        CHECKS.forEach(check => {
+          if (!check.role) return;
+          const growth = sizeAt(data, check.role, i) / sizeAt(data, check.role, data.defaultIndex);
+          if (growth <= 2 && hitsFor(check).length) failing.add(check);
+        });
+      });
+      failsBy200.set(key, failing);
+    }
+    return failsBy200.get(key);
+  }
+
+  const largeContent = data.largeContentFrom ? setupLargeContent(phone) : null;
+  let lastSignature = null;
+
+  function render(findings) {
+    if (!findings.length) {
+      report.innerHTML =
+        '<p class="pg-clean">Nothing is clipped, truncated or overlapping, and every target is still at the recommended size.</p>';
+      return;
+    }
+    report.innerHTML = `<ul class="pg-findings">${findings.map(f => `
+      <li class="pg-finding">
+        <span class="pg-sc">${f.sc}</span>
+        <span class="pg-finding-text">${f.text}</span>
+      </li>`).join('')}</ul>`;
+  }
 
   function update() {
-    const factor = parseFloat(slider.value);
-    const text = factor.toFixed(1) + 'x';
-    out.textContent = text;
-    slider.setAttribute('aria-valuetext', text);
-    for (const { el, base } of demos) {
-      if (el) el.style.fontSize = base * factor + 'rem';
+    const index = Number(slider.value);
+    const mode = (modes.find(m => m.checked) || modes[0]).value;
+
+    value.textContent = data.steps[index];
+    slider.setAttribute('aria-valuetext', data.steps[index]);
+    phone.classList.toggle('is-naive', mode === 'naive');
+    phone.classList.toggle('is-resilient', mode === 'resilient');
+
+    // Reading a layout property forces the browser to flush layout, so the
+    // measurements are of the screen as it now stands. No frame callback is
+    // involved, which keeps this correct even when the tab is not painting.
+    const failing = checksFailingBy200(mode);
+    applySizes(index);
+    largeContent?.enable(mode === 'resilient' && index >= data.largeContentFrom);
+
+    const findings = [];
+    for (const check of CHECKS) {
+      const hits = hitsFor(check);
+      if (!hits.length) continue;
+      const sc = check.label
+        || (failing.has(check) ? '1.4.4 Resize Text' : 'Past 200%, beyond what 1.4.4 covers');
+      findings.push({ sc, text: check.say(hits.length) });
     }
+
+    // The panel is a live region. Rewriting it on every slider event would
+    // talk over the reader, so it only changes when the findings change.
+    const signature = findings.map(f => `${f.sc}|${f.text}`).join('~');
+    if (signature !== lastSignature) {
+      lastSignature = signature;
+      render(findings);
+    }
+
+    // The naive screen clips with overflow: hidden, where a tab stop would
+    // land on something the reader cannot move.
+    const scrollable = /^(auto|scroll)$/.test(getComputedStyle(body).overflowY);
+    setScrollRegion(body, scrollable && overflowsY(body), 'Simulated screen content');
   }
 
   slider.addEventListener('input', update);
+  modes.forEach(m => m.addEventListener('change', update));
+
+  // Panels start hidden, and a hidden panel has no layout to measure. Watch
+  // for the screen gaining a size and take the measurements again then.
+  if ('ResizeObserver' in window) {
+    let seen = '';
+    new ResizeObserver(entries => {
+      const box = entries[0].contentRect;
+      const size = `${Math.round(box.inlineSize)}x${Math.round(box.blockSize)}`;
+      if (size === seen) return;
+      seen = size;
+      update();
+    }).observe(phone);
+  }
+
   update();
+}
+
+// Simulates the iOS Large Content Viewer. A tab shows its large label on hover,
+// focus or tap. Per SC 1.4.13 the label stays while the pointer is anywhere on
+// the phone, and Escape dismisses it.
+function setupLargeContent(phone) {
+  const tabs = $$('.pg-tab', phone);
+  const viewer = document.createElement('div');
+  viewer.className = 'pg-large-content';
+  viewer.setAttribute('aria-hidden', 'true');
+  viewer.hidden = true;
+  phone.append(viewer);
+
+  let enabled = false;
+  const hide = () => { viewer.hidden = true; };
+  const show = tab => {
+    if (!enabled) return;
+    const label = document.createElement('span');
+    label.textContent = $('.pg-tab-label', tab).textContent;
+    viewer.replaceChildren($('.pg-tab-icon', tab).cloneNode(true), label);
+    viewer.hidden = false;
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener('mouseenter', () => show(tab));
+    tab.addEventListener('focus', () => show(tab));
+    tab.addEventListener('blur', hide);
+    tab.addEventListener('click', () => show(tab));
+    tab.addEventListener('keydown', e => {
+      if (!enabled || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      show(tab);
+    });
+  });
+  phone.addEventListener('mouseleave', hide);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+
+  return {
+    enable(on) {
+      if (on === enabled) return;
+      enabled = on;
+      if (!on) hide();
+      tabs.forEach(tab => {
+        if (on) {
+          tab.setAttribute('role', 'button');
+          tab.setAttribute('tabindex', '0');
+        } else {
+          tab.removeAttribute('role');
+          tab.removeAttribute('tabindex');
+        }
+      });
+    },
+  };
+}
+
+// A scrollable box needs to be reachable by keyboard, but only while it can
+// really be scrolled. Otherwise it is a tab stop that does nothing.
+function setScrollRegion(el, on, label) {
+  if (on) {
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', label);
+    el.setAttribute('tabindex', '0');
+  } else {
+    el.removeAttribute('role');
+    el.removeAttribute('aria-label');
+    el.removeAttribute('tabindex');
+  }
+}
+
+function setupScrollRegions() {
+  if (!('ResizeObserver' in window)) return;
+
+  $$('.scaling-table-container').forEach(box => {
+    const label = $('caption', box).textContent.trim().replace(/\s+/g, ' ');
+    const observer = new ResizeObserver(() => {
+      setScrollRegion(box, box.scrollWidth > box.clientWidth + 1, label);
+    });
+    observer.observe(box);
+    observer.observe($('table', box));
+  });
 }
 
 function setupChecklist() {
@@ -125,6 +396,8 @@ function setupChecklist() {
   });
 }
 
+// No behavior option here on purpose. The stylesheet sets smooth scrolling and
+// turns it off for reduced motion, and passing one in script would override it.
 function setupSmoothScroll() {
   $$('a[href^="#"]').forEach(link => {
     link.addEventListener('click', e => {
@@ -135,7 +408,7 @@ function setupSmoothScroll() {
       if (!target) return;
 
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ block: 'start' });
 
       if (target.tabIndex < 0) target.tabIndex = -1;
       target.focus({ preventScroll: true });
@@ -210,7 +483,7 @@ function setupSearch() {
         hits++;
       });
 
-    $('.search-highlight')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('.search-highlight')?.scrollIntoView({ block: 'center' });
     count.textContent = hits ? `${hits} match${hits === 1 ? '' : 'es'}` : 'No matches';
   }
 
@@ -237,7 +510,7 @@ function setupBackToTop() {
     btn.classList.toggle('visible', window.scrollY > 2000);
   }, { passive: true });
 
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  btn.addEventListener('click', () => window.scrollTo({ top: 0 }));
 }
 
 function setupScrollReveal() {
