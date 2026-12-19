@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupSmoothScroll();
   setupSearch();
   setupBackToTop();
-  setupScrollReveal();
 
   addEventListener('keydown', e => { if (e.key === 'Tab') document.body.classList.add('keyboard-nav'); });
   addEventListener('mousedown', () => document.body.classList.remove('keyboard-nav'));
@@ -620,19 +619,4 @@ function setupBackToTop() {
   }, { passive: true });
 
   btn.addEventListener('click', () => window.scrollTo({ top: 0 }));
-}
-
-function setupScrollReveal() {
-  const cards = $$('.type-card, .practice-card, .checklist-card');
-  if (!cards.length || !('IntersectionObserver' in window)) return;
-
-  const io = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('animate-in');
-      obs.unobserve(entry.target);
-    });
-  }, { threshold: 0.1, rootMargin: '50px' });
-
-  cards.forEach(c => io.observe(c));
 }

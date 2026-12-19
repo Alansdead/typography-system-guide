@@ -76,13 +76,22 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Radii */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
+  /* Radii. Two corners for the whole page: 2px on small marks such as code
+     chips, badges and checkboxes, and 4px on every box. Round is kept for the
+     slider thumb. The phones in the playground draw their own corners. */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
   --radius-full: 9999px;
+
+  /* Page grid. The header, the tab bar, the body and the footer share these,
+     so every block of text starts on the same left edge. */
+  --page-max: 1340px;
+  --page-rail: 220px;
+  --page-gap: var(--space-8);
+  --page-gutter: var(--space-6);
+
+  /* Padding shared by every card that holds reading text. */
+  --card-pad: var(--space-6);
 
   /* Families */
   --font-display:
@@ -120,11 +129,6 @@
   --tracking-tight: -0.022em;
   --tracking-snug: -0.012em;
   --tracking-wide: 0.04em;
-
-  /* Measure. Prose is capped so no line runs past a comfortable eye sweep,
-     which is WCAG 1.4.8 territory and simply reads better. */
-  --measure: 70ch;
-  --measure-narrow: 56ch;
 
   /* Elevation */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
@@ -249,18 +253,6 @@ figcaption {
   text-wrap: pretty;
 }
 
-/* Measure. Long prose lines are the most common readability failure on a
-   wide screen, so body copy is capped while tables, code and grids stay
-   free to use the full column. */
-.intro-card p,
-.section p,
-.subsection p,
-.section li,
-.subsection li,
-figcaption {
-  max-width: var(--measure);
-}
-
 /* One focus treatment for the whole page. :focus-visible keeps it off mouse
    clicks without needing the keyboard-nav class the script also sets. */
 :focus-visible {
@@ -296,7 +288,7 @@ a:hover {
 a:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .skip-link {
@@ -307,7 +299,7 @@ a:focus-visible {
   color: var(--color-on-accent);
   padding: var(--space-2) var(--space-6);
   text-decoration: none;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   font-weight: 600;
   font-family: var(--font-sans);
   font-size: 0.875rem;
@@ -344,7 +336,6 @@ a:focus-visible {
   background: var(--color-bg-secondary);
   border-bottom: 1px solid var(--color-border);
   padding: var(--space-12) 0 var(--space-4);
-  text-align: center;
 }
 
 .header h1 {
@@ -357,15 +348,14 @@ a:focus-visible {
 }
 
 /* The hero states the problem the guide exists to solve, so it reads as
-   body copy rather than a tagline: larger, lighter, and measured. */
+   body copy rather than a tagline: larger and lighter. */
 .subtitle {
   font-family: var(--font-sans);
   font-size: var(--fs-lg);
   font-weight: 400;
   line-height: var(--lh-relaxed);
   color: var(--color-text-secondary);
-  max-width: 62ch;
-  margin: 0 auto;
+  margin: 0;
 }
 
 .subtitle strong {
@@ -375,7 +365,7 @@ a:focus-visible {
 }
 
 .subtitle-audience {
-  margin: var(--space-5) auto 0;
+  margin: var(--space-5) 0 0;
   font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: var(--tracking-wide);
@@ -389,19 +379,12 @@ a:focus-visible {
 
 .tabs {
   display: inline-flex;
-  justify-content: center;
-  background: var(--color-bg-elevated);
-  border-radius: var(--radius-xl);
+  justify-self: start;
+  max-width: 100%;
   padding: 6px;
-  margin: 0 auto var(--space-8);
-  border: 1px solid var(--color-border);
+  margin: 0 0 var(--space-8);
   overflow-x: auto;
   gap: 4px;
-}
-
-.tabs-wrapper > .container {
-  display: flex;
-  justify-content: center;
 }
 
 .tab {
@@ -412,7 +395,7 @@ a:focus-visible {
   font-weight: 600;
   color: var(--color-text-tertiary);
   cursor: pointer;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   transition: var(--transition);
   text-align: center;
   white-space: nowrap;
@@ -432,9 +415,7 @@ a:focus-visible {
 .tab.active {
   background: var(--color-bg-card);
   color: var(--color-primary);
-  box-shadow:
-    var(--shadow-sm),
-    inset 0 0 0 1px var(--color-border-strong);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
 }
 
 .panel {
@@ -462,21 +443,55 @@ a:focus-visible {
   }
 }
 
-.intro-card {
-  background:
-    linear-gradient(
-      180deg,
-      var(--wash-2),
-      var(--wash-none) 140px
-    ),
-    var(--color-bg-elevated);
+/* Cards. Every boxed block on the page shares one surface: the same fill,
+   the same border and the same 4px corner, with no gradient, tint, shadow or
+   hover lift. A card never sits inside another card, and the text inside one
+   runs the full width of it. */
+.tabs,
+.toc-sidebar,
+.intro-card,
+.type-card,
+.requirement-card,
+.compliance-card,
+.subsection,
+.insight-box,
+.testing-step,
+.criteria-group,
+.issue-category,
+.documentation-guide,
+.checklist-card,
+.practice-card,
+.recommendations,
+.scaling-table-container,
+.playground-controls,
+.pg-finding,
+.pg-clean,
+.chart-figure,
+.methodology {
+  background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: var(--space-8);
+  border-radius: var(--radius-md);
+}
+
+/* Cards that hold reading text share their padding too. */
+.intro-card,
+.type-card,
+.requirement-card,
+.compliance-card,
+.subsection,
+.insight-box,
+.testing-step,
+.criteria-group,
+.issue-category,
+.documentation-guide,
+.checklist-card,
+.practice-card,
+.recommendations {
+  padding: var(--card-pad);
+}
+
+.intro-card {
   margin-bottom: var(--space-8);
-  box-shadow:
-    0 1px 0 0 var(--wash-inset) inset,
-    var(--shadow-ambient);
 }
 
 .intro-card h2 {
@@ -489,21 +504,6 @@ a:focus-visible {
 .intro-card p {
   color: var(--color-text-secondary);
   line-height: 1.7;
-  max-width: 75ch;
-}
-
-.type-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  transition: var(--transition);
-}
-
-.type-card:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
 .type-sample {
@@ -749,7 +749,7 @@ a:focus-visible {
 .scaling-demo {
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-md);
   padding: var(--space-6);
 }
 
@@ -851,7 +851,7 @@ a:focus-visible {
   gap: var(--space-4);
   align-items: center;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-bg-muted);
   border: 1px solid transparent;
   transition: var(--transition);
@@ -877,10 +877,9 @@ a:focus-visible {
 .code-block {
   background: var(--color-bg-code);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   overflow: hidden;
   margin: var(--space-4) 0;
-  box-shadow: var(--shadow-md);
 }
 
 .code-block pre {
@@ -1000,14 +999,10 @@ a:focus-visible {
 .code-source a:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .requirement-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
   margin-bottom: var(--space-6);
 }
 
@@ -1028,7 +1023,7 @@ a:focus-visible {
   background: var(--color-primary);
   color: var(--color-bg-primary);
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -1038,21 +1033,6 @@ a:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-8);
-}
-
-.compliance-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-}
-
-.compliance-card.acceptable {
-  border: 1px solid var(--color-border);
-}
-
-.compliance-card.insufficient {
-  border: 1px solid var(--color-border);
 }
 
 .compliance-card h4 {
@@ -1100,8 +1080,6 @@ a:focus-visible {
 
 .scaling-table-container {
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
   margin-bottom: var(--space-6);
 }
 
@@ -1206,10 +1184,6 @@ a:focus-visible {
 }
 
 .insight-box {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
   margin: var(--space-4) 0;
 }
 
@@ -1218,20 +1192,14 @@ a:focus-visible {
   margin-bottom: var(--space-2);
 }
 
+/* The testing process is a run of steps, and each step holds its own cards.
+   The wrapper and the steps are plain groups, so no card sits inside another. */
 .testing-guidelines {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-6);
   margin: var(--space-6) 0;
 }
 
 .testing-guidelines code {
-  background: var(--color-bg-muted);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
   font-size: var(--fs-xs);
-  color: var(--color-warning);
 }
 
 .testing-steps {
@@ -1239,13 +1207,6 @@ a:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
-}
-
-.testing-step {
-  background: var(--color-bg-muted);
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
 }
 
 .testing-step h6 {
@@ -1271,13 +1232,6 @@ a:focus-visible {
   margin-top: var(--space-4);
 }
 
-.criteria-group {
-  background: var(--color-bg-muted);
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-}
-
 .criteria-group h6 {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -1292,13 +1246,6 @@ a:focus-visible {
   margin-top: var(--space-4);
 }
 
-.issue-category {
-  background: var(--color-bg-muted);
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-}
-
 .issue-category h6 {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -1307,10 +1254,6 @@ a:focus-visible {
 }
 
 .documentation-guide {
-  background: var(--color-bg-muted);
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
   margin-top: var(--space-4);
 }
 
@@ -1330,13 +1273,6 @@ a:focus-visible {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
-}
-
-.checklist-card {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-6);
 }
 
 .checklist-card h4 {
@@ -1406,30 +1342,12 @@ a:focus-visible {
 
 .checklist-item code {
   font-size: var(--fs-xs);
-  background: var(--color-bg-muted);
-  padding: 0.1em 0.4em;
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
 }
 
 .best-practices-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: var(--space-5);
-}
-
-.practice-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  transition: var(--transition);
-}
-
-.practice-card:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
 .practice-card h4 {
@@ -1462,10 +1380,6 @@ a:focus-visible {
 
 .recommendations {
   margin: var(--space-8) 0;
-  padding: var(--space-6);
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
 }
 
 .recommendations h3 {
@@ -1498,7 +1412,6 @@ a:focus-visible {
   background: var(--color-bg-secondary);
   border-top: 1px solid var(--color-border);
   padding: var(--space-8) 0;
-  text-align: center;
 }
 
 .footer p {
@@ -1510,7 +1423,7 @@ a:focus-visible {
 .footer-links {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-3);
   margin-top: var(--space-1);
 }
@@ -1564,22 +1477,11 @@ h3 > a[target="_blank"]:hover {
   border-bottom-color: var(--color-primary);
 }
 
-.animate-in {
-  animation: slideInUp 0.5s ease-out both;
-}
-
-@keyframes slideInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (max-width: 768px) {
+  :root {
+    --card-pad: var(--space-5);
+  }
+
   .container {
     padding: 0 var(--space-4);
   }
@@ -1604,7 +1506,6 @@ h3 > a[target="_blank"]:hover {
     display: flex;
     width: 100%;
     margin-bottom: var(--space-6);
-    border-radius: var(--radius-lg);
   }
 
   .tab {
@@ -1648,10 +1549,6 @@ h3 > a[target="_blank"]:hover {
     padding: var(--space-2) var(--space-3);
   }
 
-  .intro-card {
-    padding: var(--space-6);
-  }
-
   .code-block pre[class*="language-"] {
     font-size: var(--fs-xs);
   }
@@ -1672,9 +1569,6 @@ h3 > a[target="_blank"]:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .animate-in {
-    animation: none;
   }
 }
 
@@ -1716,14 +1610,6 @@ h3 > a[target="_blank"]:hover {
   margin-bottom: var(--space-4);
 }
 
-.subsection {
-  background: var(--wash-1);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-5);
-  margin: var(--space-6) 0;
-  border: 1px solid var(--wash-2);
-}
-
 .testing-guidelines .subsection {
   background: transparent;
   border: none;
@@ -1743,46 +1629,6 @@ h3 > a[target="_blank"]:hover {
   font-size: 0.875rem;
 }
 
-.requirement-card {
-  border-radius: 16px;
-}
-.requirement-card .code-block {
-  border-radius: 10px;
-}
-.checklist-card {
-  border-radius: 16px;
-}
-.code-block {
-  border-radius: 10px;
-}
-.intro-card {
-  border-radius: 16px;
-}
-.scaling-demo {
-  border-radius: 16px;
-}
-.testing-guidelines {
-  border-radius: 16px;
-}
-.insight-box {
-  border-radius: 12px;
-}
-.scaling-table-container {
-  border-radius: 12px;
-}
-
-.code-block {
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
-}
-.code-block:hover {
-  border-color: var(--color-border-strong);
-  box-shadow:
-    0 0 0 1px var(--color-primary-glow),
-    var(--shadow-md);
-}
-
 .tabs-wrapper {
   position: sticky;
   top: 0;
@@ -1798,12 +1644,12 @@ h3 > a[target="_blank"]:hover {
 
 .main-layout {
   display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: var(--space-8);
+  grid-template-columns: var(--page-rail) 1fr;
+  gap: var(--page-gap);
   align-items: start;
-  max-width: 1340px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0 var(--space-6);
+  padding: 0 var(--page-gutter);
 }
 
 .toc-sidebar {
@@ -1812,9 +1658,6 @@ h3 > a[target="_blank"]:hover {
   max-height: calc(100vh - 100px);
   overflow-y: auto;
   padding: var(--space-4);
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
@@ -1824,7 +1667,7 @@ h3 > a[target="_blank"]:hover {
 }
 .toc-sidebar::-webkit-scrollbar-thumb {
   background: var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 
 .toc-title {
@@ -1854,7 +1697,7 @@ h3 > a[target="_blank"]:hover {
   color: var(--color-text-tertiary);
   text-decoration: none;
   padding: 0.3rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   line-height: 1.4;
   transition: var(--transition);
   border-left: 2px solid transparent;
@@ -1898,7 +1741,7 @@ h3 > a[target="_blank"]:hover {
   width: 100%;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   padding: 0.65rem 1rem 0.65rem 2.75rem;
   font-family: var(--font-sans);
   font-size: var(--fs-md);
@@ -1945,7 +1788,7 @@ h3 > a[target="_blank"]:hover {
 .search-highlight {
   background: var(--color-highlight);
   color: var(--color-text-primary);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 0 2px;
 }
 
@@ -1955,7 +1798,7 @@ h3 > a[target="_blank"]:hover {
   right: 2rem;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border-strong);
   color: var(--color-primary);
@@ -2014,6 +1857,43 @@ h3 > a[target="_blank"]:hover {
   }
 }
 
+/* One left edge. The header, the tab bar and the footer are laid out on the
+   same grid as the page body, so their text starts where the content column
+   starts: beside the contents list on a wide screen, at the page gutter on a
+   narrow one. These rules follow the page body's own, so that the tab bar,
+   which sits inside the main landmark, takes this grid and not that padding. */
+.header .container,
+.tabs-wrapper > .container,
+.footer .container {
+  display: grid;
+  grid-template-columns: var(--page-rail) minmax(0, 1fr);
+  column-gap: var(--page-gap);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
+.header .container > *,
+.tabs-wrapper > .container > *,
+.footer .container > * {
+  grid-column: 2;
+}
+
+@media (max-width: 1024px) {
+  .header .container,
+  .tabs-wrapper > .container,
+  .footer .container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--space-4);
+  }
+
+  .header .container > *,
+  .tabs-wrapper > .container > *,
+  .footer .container > * {
+    grid-column: 1;
+  }
+}
+
 #accessibility-panel .section {
   margin-bottom: 4rem;
 }
@@ -2021,50 +1901,7 @@ h3 > a[target="_blank"]:hover {
   margin-bottom: var(--space-8);
 }
 
-#accessibility-panel .requirement-card,
-#accessibility-panel .compliance-card,
-#accessibility-panel .checklist-card,
-#accessibility-panel .testing-step,
-#accessibility-panel .criteria-group,
-#accessibility-panel .issue-category,
-#accessibility-panel .documentation-guide,
-#accessibility-panel .insight-box,
-#accessibility-panel .recommendations {
-  position: relative;
-  background:
-    linear-gradient(
-      180deg,
-      var(--wash-2),
-      var(--wash-none) 120px
-    ),
-    var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  box-shadow:
-    0 1px 0 0 var(--wash-inset) inset,
-    var(--shadow-ambient);
-  transition:
-    transform 220ms cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 220ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#accessibility-panel .requirement-card:hover,
-#accessibility-panel .compliance-card:hover,
-#accessibility-panel .checklist-card:hover,
-#accessibility-panel .testing-step:hover,
-#accessibility-panel .criteria-group:hover,
-#accessibility-panel .issue-category:hover,
-#accessibility-panel .insight-box:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-border-strong);
-  box-shadow:
-    0 1px 0 0 var(--wash-inset) inset,
-    var(--shadow-ambient-lg);
-}
-
 #accessibility-panel .requirement-card {
-  border-radius: 16px;
-  padding: 2rem;
   margin-bottom: 1.75rem;
 }
 
@@ -2131,11 +1968,7 @@ h3 > a[target="_blank"]:hover {
 }
 
 #accessibility-panel .subsection {
-  padding: 1.75rem;
   margin: 1.75rem 0;
-  border-radius: 14px;
-  background: var(--wash-1);
-  border: 1px solid var(--wash-3);
 }
 #accessibility-panel .subsection > h4 {
   margin-bottom: var(--space-4);
@@ -2153,11 +1986,6 @@ h3 > a[target="_blank"]:hover {
   margin-bottom: 2.5rem;
 }
 
-#accessibility-panel .compliance-card {
-  border-radius: 16px;
-  padding: 2rem;
-}
-
 #accessibility-panel .compliance-card h4 {
   display: flex;
   align-items: center;
@@ -2168,35 +1996,6 @@ h3 > a[target="_blank"]:hover {
   border-bottom: 1px solid var(--color-border);
 }
 
-#accessibility-panel .compliance-card.acceptable {
-  background:
-    radial-gradient(
-      120% 80px at 50% 0,
-      var(--color-secondary-subtle),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      var(--wash-2),
-      var(--wash-none) 120px
-    ),
-    var(--color-bg-elevated);
-}
-#accessibility-panel .compliance-card.insufficient {
-  background:
-    radial-gradient(
-      120% 80px at 50% 0,
-      var(--color-warning-subtle),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      var(--wash-2),
-      var(--wash-none) 120px
-    ),
-    var(--color-bg-elevated);
-}
-
 #accessibility-panel .compliance-card li {
   padding: var(--space-2) 0 var(--space-2) var(--space-6);
   line-height: 1.6;
@@ -2205,26 +2004,6 @@ h3 > a[target="_blank"]:hover {
 #accessibility-panel .compliance-card.insufficient li::before {
   top: var(--space-2);
   font-size: 0.875rem;
-}
-
-#accessibility-panel .testing-guidelines {
-  padding: 2.5rem;
-  border-radius: 18px;
-}
-
-#accessibility-panel .testing-step,
-#accessibility-panel .criteria-group,
-#accessibility-panel .issue-category,
-#accessibility-panel .documentation-guide {
-  padding: 1.75rem;
-  border-radius: 14px;
-  background:
-    linear-gradient(
-      180deg,
-      var(--wash-1),
-      var(--wash-none) 100px
-    ),
-    var(--color-bg-muted);
 }
 
 #accessibility-panel .testing-steps,
@@ -2241,8 +2020,6 @@ h3 > a[target="_blank"]:hover {
 }
 
 #accessibility-panel .insight-box {
-  padding: 1.75rem;
-  border-radius: 14px;
   margin: 1.75rem 0;
 }
 #accessibility-panel .insight-box p {
@@ -2251,11 +2028,6 @@ h3 > a[target="_blank"]:hover {
 
 #accessibility-panel .checklist-grid {
   gap: 1.75rem;
-}
-
-#accessibility-panel .checklist-card {
-  padding: 2rem;
-  border-radius: 16px;
 }
 
 #accessibility-panel .checklist-card h4 {
@@ -2269,17 +2041,12 @@ h3 > a[target="_blank"]:hover {
   line-height: 1.6;
 }
 
-#accessibility-panel .recommendations {
-  padding: 2.5rem;
-  border-radius: 18px;
-}
 #accessibility-panel .recommendations li {
   margin-bottom: var(--space-4);
 }
 
 #accessibility-panel .scaling-table-container {
   margin-bottom: 2rem;
-  border-radius: 14px;
 }
 #accessibility-panel .scaling-table th,
 #accessibility-panel .scaling-table td {
@@ -2287,21 +2054,6 @@ h3 > a[target="_blank"]:hover {
 }
 
 @media (max-width: 768px) {
-  #accessibility-panel .requirement-card,
-  #accessibility-panel .compliance-card,
-  #accessibility-panel .checklist-card,
-  #accessibility-panel .testing-guidelines,
-  #accessibility-panel .recommendations {
-    padding: 1.5rem;
-  }
-  #accessibility-panel .subsection,
-  #accessibility-panel .testing-step,
-  #accessibility-panel .criteria-group,
-  #accessibility-panel .issue-category,
-  #accessibility-panel .documentation-guide,
-  #accessibility-panel .insight-box {
-    padding: 1.25rem;
-  }
   #accessibility-panel .section {
     margin-bottom: 2.5rem;
   }
@@ -2343,10 +2095,19 @@ h3 > a[target="_blank"]:hover {
 }
 
 /* Reached only when browser text is enlarged on a narrow screen, where the
-   longest word of the title needs the full width to stay on one line. */
+   longest word of the title needs the full width to stay on one line. The
+   tab bar, the body and the footer take the same gutter, so the page keeps
+   one left edge, and the device has no gutter left to reach into. */
 @media (max-width: 15rem) {
-  .header .container {
+  .header .container,
+  .tabs-wrapper > .container,
+  .main .container,
+  .footer .container {
     padding-inline: var(--space-1);
+  }
+
+  .playground > .device {
+    --bleed: 0px;
   }
 }
 
@@ -2371,9 +2132,6 @@ h3 > a[target="_blank"]:hover {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-5);
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
 }
 
 @media (min-width: 40rem) {
@@ -2441,7 +2199,7 @@ h3 > a[target="_blank"]:hover {
   background:
     linear-gradient(var(--color-border-strong), var(--color-border-strong))
     center / 100% 4px no-repeat;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -2472,7 +2230,6 @@ h3 > a[target="_blank"]:hover {
   justify-self: start;
   max-inline-size: 100%;
   padding: var(--space-2) var(--space-3);
-  background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font-variant-numeric: tabular-nums;
@@ -2535,10 +2292,17 @@ h3 > a[target="_blank"]:hover {
 }
 
 /* Twelve labels do not fit a narrow control. Below that width only the
-   default and the selected step keep their label; every step keeps its mark. */
+   default and the selected step keep their label; every step keeps its mark.
+   The label is hidden, not painted transparent: transparent text is still
+   text to a contrast checker, and forced colours would paint it back in. */
 @container pg-field (max-width: 26rem) {
   .playground[data-platform="ios"] .pg-tick:not(.is-current, .is-default) {
-    color: transparent;
+    visibility: hidden;
+  }
+
+  .playground[data-platform="ios"]
+    .pg-tick:not(.is-current, .is-default)::before {
+    visibility: visible;
   }
 }
 
@@ -2565,9 +2329,8 @@ h3 > a[target="_blank"]:hover {
   padding: var(--space-2) var(--space-4);
   font-size: var(--fs-sm);
   color: var(--color-text-secondary);
-  background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -3410,7 +3173,9 @@ h3 > a[target="_blank"]:hover {
   margin-bottom: var(--space-3);
 }
 
-.pg-findings {
+/* Named through the report so it outranks the indent that lists in prose
+   take, and each finding starts on the same edge as the heading above it. */
+.pg-report .pg-findings {
   list-style: none;
   display: grid;
   gap: var(--space-2);
@@ -3422,10 +3187,7 @@ h3 > a[target="_blank"]:hover {
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
   border-inline-start: 3px solid var(--color-warning);
-  border-radius: var(--radius-lg);
   min-inline-size: 0;
 }
 
@@ -3446,11 +3208,7 @@ h3 > a[target="_blank"]:hover {
   padding: var(--space-3) var(--space-4);
   font-size: var(--fs-sm);
   color: var(--color-text-secondary);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
   border-inline-start: 3px solid var(--color-success);
-  border-radius: var(--radius-lg);
-  max-width: none;
 }
 
 .pg-note {
@@ -3466,9 +3224,6 @@ h3 > a[target="_blank"]:hover {
 .chart-figure {
   margin: var(--space-6) 0;
   padding: var(--space-5);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
 }
 
 .scaling-chart {
@@ -3494,8 +3249,10 @@ h3 > a[target="_blank"]:hover {
   opacity: 0.5;
 }
 
+/* The axes sit on the card fill, where the tertiary text colour keeps them
+   past 3:1 in both themes. */
 .ch-axis {
-  stroke: var(--color-border-strong);
+  stroke: var(--color-text-tertiary);
   stroke-width: 1.5;
 }
 
@@ -3539,7 +3296,7 @@ h3 > a[target="_blank"]:hover {
 }
 
 .ch-dot {
-  stroke: var(--color-bg-card);
+  stroke: var(--color-bg-elevated);
   stroke-width: 2;
 }
 
@@ -3581,9 +3338,6 @@ text.ch-android {
 
 .methodology {
   margin: var(--space-6) 0;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
 }
 
 .methodology > summary {
@@ -3595,7 +3349,7 @@ text.ch-android {
   font-weight: 650;
   color: var(--color-text-primary);
   cursor: pointer;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
 }
 
 .methodology > summary:hover {
@@ -3625,7 +3379,6 @@ text.ch-android {
 }
 
 .methodology-body p {
-  max-width: var(--measure);
   color: var(--color-text-secondary);
   font-size: var(--fs-md);
 }
