@@ -83,8 +83,8 @@
   --radius-md: 0.25rem;
   --radius-full: 9999px;
 
-  /* Page grid. The header, the tab bar, the body and the footer share these,
-     so every block of text starts on the same left edge. */
+  /* Page grid. The body and the footer share these, so the footer starts on
+     the same left edge as the content. */
   --page-max: 1340px;
   --page-rail: 220px;
   --page-gap: var(--space-8);
@@ -336,6 +336,7 @@ a:focus-visible {
   background: var(--color-bg-secondary);
   border-bottom: 1px solid var(--color-border);
   padding: var(--space-12) 0 var(--space-4);
+  text-align: center;
 }
 
 .header h1 {
@@ -348,14 +349,15 @@ a:focus-visible {
 }
 
 /* The hero states the problem the guide exists to solve, so it reads as
-   body copy rather than a tagline: larger and lighter. */
+   body copy rather than a tagline: larger, lighter, and measured. */
 .subtitle {
   font-family: var(--font-sans);
   font-size: var(--fs-lg);
   font-weight: 400;
   line-height: var(--lh-relaxed);
   color: var(--color-text-secondary);
-  margin: 0;
+  max-width: 62ch;
+  margin: 0 auto;
 }
 
 .subtitle strong {
@@ -365,7 +367,7 @@ a:focus-visible {
 }
 
 .subtitle-audience {
-  margin: var(--space-5) 0 0;
+  margin: var(--space-5) auto 0;
   font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: var(--tracking-wide);
@@ -379,12 +381,16 @@ a:focus-visible {
 
 .tabs {
   display: inline-flex;
-  justify-self: start;
-  max-width: 100%;
+  justify-content: center;
   padding: 6px;
-  margin: 0 0 var(--space-8);
+  margin: 0 auto var(--space-8);
   overflow-x: auto;
   gap: 4px;
+}
+
+.tabs-wrapper > .container {
+  display: flex;
+  justify-content: center;
 }
 
 .tab {
@@ -1857,13 +1863,10 @@ h3 > a[target="_blank"]:hover {
   }
 }
 
-/* One left edge. The header, the tab bar and the footer are laid out on the
-   same grid as the page body, so their text starts where the content column
-   starts: beside the contents list on a wide screen, at the page gutter on a
-   narrow one. These rules follow the page body's own, so that the tab bar,
-   which sits inside the main landmark, takes this grid and not that padding. */
-.header .container,
-.tabs-wrapper > .container,
+/* The footer is laid out on the same grid as the page body, so its text
+   starts where the content column starts: beside the contents list on a wide
+   screen, at the page gutter on a narrow one. The header and the tab bar
+   above the content stay centred. */
 .footer .container {
   display: grid;
   grid-template-columns: var(--page-rail) minmax(0, 1fr);
@@ -1873,22 +1876,16 @@ h3 > a[target="_blank"]:hover {
   padding: 0 var(--page-gutter);
 }
 
-.header .container > *,
-.tabs-wrapper > .container > *,
 .footer .container > * {
   grid-column: 2;
 }
 
 @media (max-width: 1024px) {
-  .header .container,
-  .tabs-wrapper > .container,
   .footer .container {
     grid-template-columns: minmax(0, 1fr);
     padding: 0 var(--space-4);
   }
 
-  .header .container > *,
-  .tabs-wrapper > .container > *,
   .footer .container > * {
     grid-column: 1;
   }
@@ -2095,19 +2092,10 @@ h3 > a[target="_blank"]:hover {
 }
 
 /* Reached only when browser text is enlarged on a narrow screen, where the
-   longest word of the title needs the full width to stay on one line. The
-   tab bar, the body and the footer take the same gutter, so the page keeps
-   one left edge, and the device has no gutter left to reach into. */
+   longest word of the title needs the full width to stay on one line. */
 @media (max-width: 15rem) {
-  .header .container,
-  .tabs-wrapper > .container,
-  .main .container,
-  .footer .container {
+  .header .container {
     padding-inline: var(--space-1);
-  }
-
-  .playground > .device {
-    --bleed: 0px;
   }
 }
 
@@ -2302,6 +2290,19 @@ h3 > a[target="_blank"]:hover {
 
   .playground[data-platform="ios"]
     .pg-tick:not(.is-current, .is-default)::before {
+    visibility: visible;
+  }
+}
+
+/* Narrower still, as at 320px wide with text at 200%, two labels can meet
+   and Android's seven no longer fit. There only the selected step keeps its
+   label, on both platforms. */
+@container pg-field (max-width: 14rem) {
+  .pg-tick:not(.is-current) {
+    visibility: hidden;
+  }
+
+  .pg-tick:not(.is-current)::before {
     visibility: visible;
   }
 }

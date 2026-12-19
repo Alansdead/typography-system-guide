@@ -6,14 +6,14 @@
 
 **Consistency pass and audit, 19 December 2026**
 
-- One left edge. The title, the introduction under it, the tab bar and the footer now start where the content starts. They were centred, while everything below them was left aligned.
-- Text runs the full width of its column or its card. The cap of about 70 characters on paragraphs is gone, so the introduction to the Component Playground is as wide as the playground under it.
+- The top of the page stays centred: the title, the introduction under it and the tab bar. Everything below is left aligned, with the contents list beside the content, and the footer now starts where the content starts. It was centred.
+- Below the header, text runs the full width of its column or its card. The cap of about 70 characters on paragraphs is gone, so the introduction to the Component Playground is as wide as the playground under it.
 - One card style on every tab: the same fill, the same border and the same corner, with no gradient, colour tint, shadow or hover lift. The Accessibility tab had five different card surfaces before.
 - No card sits inside another card. In "Testing for WCAG 1.4.4 Compliance" the outer boxes are gone, and each step is a heading over its own cards.
 - Corners are 4px on boxes, tabs, tables, code blocks and buttons, and 2px on small marks such as code chips, badges and checkboxes. They ranged from 4px to 18px. The slider thumb stays round and the phones in the playground keep their own corners.
 - The findings under What broke start on the same edge as their heading. They were indented.
-- At very large text on a narrow screen, the tab bar, the content and the footer take the same narrow gutter as the title.
 - Found by the audit: on a narrow screen the text size slider hid its extra step labels by painting them transparent. A contrast check reads that as failing text, and forced colours would paint the labels back in over each other. They are now hidden outright, and every step keeps its mark.
+- Found by the audit: at 320px wide with text at 200%, the step labels under the text size slider ran into each other on both platforms. At that width only the selected step keeps its label, and every step keeps its mark.
 - Found by the audit: cards faded in as they scrolled into view, and a check made during the fade read their text as low contrast. Cards no longer fade in.
 - The axes of the scaling chart use a stronger line colour, so they stay above 3:1 against the card in both themes.
 
