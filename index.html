@@ -136,9 +136,6 @@
                 <a href="#sc-2-5-8">2.5.8 Target Size</a>
               </li>
               <li class="toc-item toc-sub" data-panel="accessibility">
-                <a href="#sc-failures">Real Failures</a>
-              </li>
-              <li class="toc-item toc-sub" data-panel="accessibility">
                 <a href="#sc-testing">Testing</a>
               </li>
               <li class="toc-item toc-sub" data-panel="accessibility">
@@ -2732,111 +2729,6 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                     essential to what the app does. Its notes name text size
                     as one of those features.
                   </p>
-                </div>
-              </div>
-
-              <div class="section">
-                <h3 id="sc-failures" class="section-anchor">
-                  Real failures at maximum text size
-                </h3>
-                <p>
-                  Six ways a screen breaks when text is at its largest, with the
-                  WCAG criterion each one can fail and the change that fixes it.
-                  SC 1.4.4 covers text up to 200%. On iOS, body text is still
-                  under that at AX2 and first passes it at AX3, so check there
-                  as well as at AX5.
-                </p>
-                <div class="failure-grid">
-                  <article class="failure-card">
-                    <figure>
-                      <img
-                        src="assets/failures/01-tab-bar-clipped.png"
-                        alt="iPhone tab bar at AX5. The label Account is cut off partway through the word, and Search loses its last letters."
-                        width="1200"
-                        height="900"
-                        loading="lazy"
-                      />
-                    </figure>
-                    <h4>Tab bar labels clipped at AX5</h4>
-                    <p>A custom tab bar has a fixed height and scaling labels, so the words run out of room and are cut off.</p>
-                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>, if the labels are already cut at 200% or less.</p>
-                    <p><strong>Fix:</strong> Use the system tab bar, which supports the Large Content Viewer. In a custom bar, add it yourself with <code>accessibilityShowsLargeContentViewer()</code>.</p>
-                  </article>
-                  <article class="failure-card">
-                    <figure>
-                      <img
-                        src="assets/failures/02-button-label-truncated.png"
-                        alt="Checkout screen with large text. The main button reads Continue to ch, followed by an ellipsis."
-                        width="1200"
-                        height="900"
-                        loading="lazy"
-                      />
-                    </figure>
-                    <h4>Button label cut to an ellipsis</h4>
-                    <p>The button is held to one line, so "Continue to checkout" loses the word that says what it does.</p>
-                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>.</p>
-                    <p><strong>Fix:</strong> Remove the one-line limit and let the button grow taller. In UIKit, set the label's <code>numberOfLines</code> to 0.</p>
-                  </article>
-                  <article class="failure-card">
-                    <figure>
-                      <img
-                        src="assets/failures/03-line-height-overlap.png"
-                        alt="Android paragraph at the 2.0x font scale. Each line of text is drawn partly on top of the line above it."
-                        width="1200"
-                        height="900"
-                        loading="lazy"
-                      />
-                    </figure>
-                    <h4>Lines overlapping on Android at 2.0x</h4>
-                    <p>The line height is set in dp, so it stays at 20dp while 14sp text grows to 26dp.</p>
-                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>. The cause is bigger text, not changed spacing, so this is not 1.4.12.</p>
-                    <p><strong>Fix:</strong> Set the line height in <code>sp</code>, so it scales together with the text.</p>
-                  </article>
-                  <article class="failure-card">
-                    <figure>
-                      <img
-                        src="assets/failures/04-card-text-clipped.png"
-                        alt="Order card with large text. The third line of the description is sliced in half by the bottom edge of the card."
-                        width="1200"
-                        height="900"
-                        loading="lazy"
-                      />
-                    </figure>
-                    <h4>Fixed-height card cutting off its text</h4>
-                    <p>The card keeps the height it had at the default text size, and everything past its bottom edge is lost.</p>
-                    <p><strong>WCAG:</strong> <a href="#sc-1-4-4">1.4.4 Resize Text</a>.</p>
-                    <p><strong>Fix:</strong> Let the content set the height: <code>wrap_content</code> with a <code>minHeight</code> on Android, and no fixed height constraint on iOS.</p>
-                  </article>
-                  <article class="failure-card">
-                    <figure>
-                      <img
-                        src="assets/failures/05-tap-target-squeezed.png"
-                        alt="Banner with a large text message. The close button beside it has been squeezed to a narrow sliver at the edge."
-                        width="1200"
-                        height="900"
-                        loading="lazy"
-                      />
-                    </figure>
-                    <h4>Tap target squeezed below 24 by 24</h4>
-                    <p>A growing message takes the width of the row and squeezes the close button next to it.</p>
-                    <p><strong>WCAG:</strong> <a href="#sc-2-5-8">2.5.8 Target Size (Minimum)</a>, if it is also too close to another target for the spacing exception.</p>
-                    <p><strong>Fix:</strong> Give the button a minimum size of 44pt or 48dp that cannot shrink, and let the message wrap.</p>
-                  </article>
-                  <article class="failure-card">
-                    <figure>
-                      <img
-                        src="assets/failures/06-focus-ring-clipped.png"
-                        alt="Text field focused with a keyboard. Its focus ring is cut off on every side by the box around it."
-                        width="1200"
-                        height="900"
-                        loading="lazy"
-                      />
-                    </figure>
-                    <h4>Focus ring clipped by its container</h4>
-                    <p>The container hides anything that overflows. Once larger text fills it, the ring drawn around the control is cut off.</p>
-                    <p><strong>WCAG:</strong> <a href="https://www.w3.org/TR/WCAG22/#focus-visible" target="_blank" rel="noopener noreferrer">2.4.7 Focus Visible</a>, if the ring can no longer be seen.</p>
-                    <p><strong>Fix:</strong> Leave room inside the container for the ring, or draw the ring inside the control.</p>
-                  </article>
                 </div>
               </div>
 

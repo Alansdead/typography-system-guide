@@ -72,7 +72,11 @@ const PLAYGROUND_DATA = {
   ios: {
     steps: ['xSmall', 'Small', 'Medium', 'Large (Default)', 'xLarge', 'xxLarge',
       'xxxLarge', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'],
+    // Tick labels under the slider, short enough for twelve to fit at 320px.
+    ticks: ['xS', 'S', 'M', 'L', 'xL', 'xxL', 'xxxL', 'AX1', 'AX2', 'AX3', 'AX4', 'AX5'],
     defaultIndex: 3,
+    // The readout names the size of this role at the selected step.
+    readout: { role: 'cardBody', name: 'Body text', unit: 'pt', unitName: 'points' },
     // Point sizes per step, from the Dynamic Type tables in Apple's Human
     // Interface Guidelines. One entry for each step above, in order.
     styles: {
@@ -93,8 +97,10 @@ const PLAYGROUND_DATA = {
   },
   android: {
     steps: ['0.85x', '1.0x (Default)', '1.15x', '1.3x', '1.5x', '1.8x', '2.0x'],
+    ticks: ['0.85', '1.0', '1.15', '1.3', '1.5', '1.8', '2.0'],
     settings: [0.85, 1, 1.15, 1.3, 1.5, 1.8, 2],
     defaultIndex: 1,
+    readout: { role: 'cardBody', name: '14sp text at', unit: 'dp', unitName: 'dp' },
     // Lookup tables from FontScaleConverterFactory in the Android source.
     fromSp: [8, 10, 12, 14, 18, 20, 24, 30, 100],
     toDp: {
@@ -134,6 +140,7 @@ function setupPlayground(platform) {
   if (!slider) return;
 
   const value = $(`#${platform}-pg-scale-value`);
+  const ticks = buildTicks(slider, data);
   const phone = $(`#${platform}-pg-phone`);
   const body = $(`#${platform}-pg-body`);
   const card = $('.pg-card', phone);
@@ -301,8 +308,7 @@ function setupPlayground(platform) {
     const index = Number(slider.value);
     const mode = (modes.find(m => m.checked) || modes[0]).value;
 
-    value.textContent = data.steps[index];
-    slider.setAttribute('aria-valuetext', data.steps[index]);
+    showStep(index);
     freezeCard();
     phone.classList.toggle('is-naive', mode === 'naive');
     phone.classList.toggle('is-resilient', mode === 'resilient');
@@ -339,6 +345,33 @@ function setupPlayground(platform) {
     seen = sizes();
   }
 
+  // Where the slider stands: the step's name, and what that step does to body
+  // text, in the platform's unit and as a share of the default size.
+  function showStep(index) {
+    const { role, name, unit, unitName } = data.readout;
+    const size = sizeAt(data, role, index);
+    const base = sizeAt(data, role, data.defaultIndex);
+    const shown = Math.round(size * 10) / 10;
+    const percent = Math.round((size / base) * 100);
+    const step = data.steps[index];
+    const detail = index === data.defaultIndex
+      ? `${name} ${shown}${unit}, the default size`
+      : `${name} ${shown}${unit}, ${percent}% of default`;
+
+    value.replaceChildren();
+    const stepEl = document.createElement('span');
+    stepEl.className = 'pg-value-step';
+    stepEl.textContent = step;
+    const detailEl = document.createElement('span');
+    detailEl.className = 'pg-value-detail';
+    detailEl.textContent = detail;
+    value.append(stepEl, ' ', detailEl);
+
+    slider.setAttribute('aria-valuetext',
+      `${step}. ${detail.replace(unit + ',', ` ${unitName},`)}`);
+    ticks.forEach((tick, i) => tick.classList.toggle('is-current', i === index));
+  }
+
   slider.addEventListener('input', update);
   modes.forEach(m => m.addEventListener('change', update));
 
@@ -355,6 +388,27 @@ function setupPlayground(platform) {
   }
 
   update();
+}
+
+// A row of marks under a stepped slider, one per step, so the reader can see
+// how many steps there are and which one is selected. The slider itself
+// already tells assistive technology all of this, so the row is hidden from it.
+function buildTicks(slider, data) {
+  const row = document.createElement('div');
+  row.className = 'pg-ticks';
+  row.setAttribute('aria-hidden', 'true');
+  const last = data.ticks.length - 1;
+  const marks = data.ticks.map((label, i) => {
+    const mark = document.createElement('span');
+    mark.className = 'pg-tick';
+    if (i === data.defaultIndex) mark.classList.add('is-default');
+    mark.style.setProperty('--at', i / last);
+    mark.textContent = label;
+    row.append(mark);
+    return mark;
+  });
+  slider.after(row);
+  return marks;
 }
 
 // Simulates the iOS Large Content Viewer. A tab shows its large label on hover,

@@ -4,6 +4,11 @@
 
 ## [2026-12-17] Version 4.0
 
+**Playground slider and failure gallery, 19 December 2026**
+
+- The text size slider shows where it stands again: the step's name, the size of body text at that step and its percentage of the default, such as "1.3x, 14sp text at 18.8dp, 134% of default". A row of marks under the slider shows every step, with the default and the selected one labelled.
+- Removed the "Real failures at maximum text size" section and its placeholder images. The playground shows the same failures live.
+
 **W3C discussion of Resize Text, read on 18 December 2026**
 
 - The Accessibility tab now reflects where W3C's discussion of SC 1.4.4 on mobile stands: the Mobile Accessibility Task Force's thread on Resize Text, its thread on zoom terminology, and the WCAG threads on iOS Zoom and on mobile browsers. Nothing was posted to those threads.
