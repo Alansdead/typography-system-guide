@@ -2419,6 +2419,7 @@ h3 > a[target="_blank"]:hover {
   display: grid;
   gap: var(--space-2);
   min-inline-size: 0;
+  container: pg-field / inline-size;
 }
 
 .pg-label {
@@ -2464,10 +2465,81 @@ h3 > a[target="_blank"]:hover {
 }
 
 .pg-value {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--color-text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  justify-self: start;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   font-variant-numeric: tabular-nums;
+}
+
+.pg-value-step {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.pg-value-detail {
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+/* One mark per step, centred under where the thumb sits at that step. The
+   thumb is 20px wide, so its centre runs from 10px to 10px short of the end. */
+.pg-ticks {
+  position: relative;
+  block-size: 2.25em;
+  margin-block-start: calc(-1 * var(--space-1));
+  font-size: var(--fs-2xs);
+  pointer-events: none;
+}
+
+.pg-tick {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(10px + (100% - 20px) * var(--at));
+  transform: translateX(-50%);
+  padding-block-start: 10px;
+  white-space: nowrap;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-tick::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 6px;
+  background: var(--color-border-strong);
+}
+
+.pg-tick.is-default {
+  font-weight: 700;
+}
+
+.pg-tick.is-current {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.pg-tick.is-current::before {
+  inline-size: 2px;
+  background: var(--color-primary);
+}
+
+/* Twelve labels do not fit a narrow control. Below that width only the
+   default and the selected step keep their label; every step keeps its mark. */
+@container pg-field (max-width: 26rem) {
+  .playground[data-platform="ios"] .pg-tick:not(.is-current, .is-default) {
+    color: transparent;
+  }
 }
 
 .pg-segmented {
@@ -3558,52 +3630,3 @@ text.ch-android {
   font-size: var(--fs-md);
 }
 
-/* ------------------------------------------------------------------ *
- * Failure gallery
- * ------------------------------------------------------------------ */
-
-.failure-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: var(--space-5);
-  margin-top: var(--space-6);
-}
-
-.failure-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  min-inline-size: 0;
-}
-
-.failure-card figure {
-  margin: 0;
-}
-
-/* Contain, not cover: a screenshot of clipping must not be clipped here. */
-.failure-card img {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.failure-card h4 {
-  margin: 0;
-  color: var(--color-text-primary);
-}
-
-.failure-card p {
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--color-text-secondary);
-  overflow-wrap: break-word;
-}

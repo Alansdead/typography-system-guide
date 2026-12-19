@@ -13,7 +13,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 - Interactive Dynamic Type demo (iOS) and Font Scaling demo (Android) with live preview across all sizes
 - WCAG 2.2 AA accessibility coverage (checked against the 12 December 2024 republication, the current version): SC 1.4.3 Contrast, 1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing, and SC 2.5.8 Target Size (Minimum) — including all five Target Size exceptions
 - Component playground on each platform tab: one screen built two ways on a drawn iPhone and Android phone, with a list of what breaks at each text size
-- Non-linear scaling chart and a gallery of real failures at maximum text size, each with its WCAG criterion and fix
+- Non-linear scaling chart built from Apple's and Android's published values
 - Implementation code samples for UIKit, SwiftUI, Android XML, and Jetpack Compose
 - Sticky table of contents sidebar with scroll-aware highlighting
 - Sticky tab navigation, back-to-top button, and in-page search
