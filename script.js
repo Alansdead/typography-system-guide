@@ -77,17 +77,17 @@ const PLAYGROUND_DATA = {
     // Interface Guidelines. One entry for each step above, in order.
     styles: {
       title3: [17, 18, 19, 20, 22, 24, 26, 31, 37, 43, 49, 55],
-      headline: [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53],
       body: [14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53],
       subhead: [12, 13, 14, 15, 17, 19, 21, 25, 30, 36, 42, 49],
       caption2: [11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 40],
     },
     // The iOS system tab bar keeps its labels at one size and offers the Large
-    // Content Viewer from AX1 up. The resilient screen does the same.
+    // Content Viewer from AX1 up. The resilient screen does the same. The
+    // navigation bar title has no role here: the system never scales it.
     largeContentFrom: 7,
     guidance: { size: 44, unit: 'pt', label: 'Apple guidance, not WCAG' },
     roles: {
-      topbar: 'headline', cardTitle: 'title3', cardBody: 'body', button: 'body',
+      cardTitle: 'title3', cardBody: 'body', button: 'body',
       rowLabel: 'body', rowMeta: 'subhead', tabLabel: 'caption2',
     },
   },
@@ -136,13 +136,31 @@ function setupPlayground(platform) {
   const value = $(`#${platform}-pg-scale-value`);
   const phone = $(`#${platform}-pg-phone`);
   const body = $(`#${platform}-pg-body`);
+  const card = $('.pg-card', phone);
   const report = $(`#${platform}-pg-report`);
   const modes = $$(`input[name="${platform}-pg-mode"]`);
   const roleEls = $$('[data-role]', phone);
+  const rowCount = $$('.pg-row', phone).length;
+  const tabCount = $$('.pg-tab', phone).length;
 
   const isLaidOut = el => el.getClientRects().length > 0;
   const overflowsX = el => el.scrollWidth > el.clientWidth + 1;
   const overflowsY = el => el.scrollHeight > el.clientHeight + 1;
+
+  // Whether a box cuts the top or bottom off the text inside it. The glyphs
+  // are measured, not the line: spare leading falling outside a box is not
+  // cut text, and a leading tighter than the text does not hide a real cut.
+  function cutsOff(box, text) {
+    const style = getComputedStyle(text);
+    const spare = (parseFloat(style.lineHeight) - parseFloat(style.fontSize)) / 2 || 0;
+    const inner = text.getBoundingClientRect();
+    const outer = box.getBoundingClientRect();
+    return inner.bottom - spare > outer.bottom + 1 || inner.top + spare < outer.top - 1;
+  }
+
+  // True when a box cuts any of the named text inside it, top, bottom or side.
+  const cutsAny = (box, sel) => $$(sel, box).some(text =>
+    cutsOff(box, text) || overflowsX(text));
 
   // Each check names the text it depends on, so a break can be placed on
   // either side of the 200% that SC 1.4.4 covers.
@@ -150,8 +168,8 @@ function setupPlayground(platform) {
     {
       sel: '.pg-card',
       role: 'cardBody',
-      test: el => overflowsX(el) || overflowsY(el),
-      say: () => 'The order card clips its own content: the text no longer fits the size the card was given.',
+      test: el => overflowsX(el) || cutsAny(el, '.pg-card-title, .pg-card-body'),
+      say: () => 'The card clips its own content: the text no longer fits the size the card was given.',
     },
     {
       sel: '.pg-btn',
@@ -162,20 +180,20 @@ function setupPlayground(platform) {
     {
       sel: '.pg-btn',
       role: 'button',
-      test: el => el.clientHeight > 0 && overflowsX(el),
+      test: el => el.clientHeight > 0 && cutsAny(el, '.pg-btn-label'),
       say: () => 'The button label is cut off, because it has no room to wrap or grow.',
     },
     {
       sel: '.pg-row',
       role: 'rowLabel',
-      test: overflowsX,
-      say: n => `${n} of 3 list rows ${n === 1 ? 'cuts its' : 'cut their'} text off at the edge of the row.`,
+      test: el => overflowsX(el) || cutsAny(el, '[data-role]'),
+      say: n => `${n} of ${rowCount} list rows ${n === 1 ? 'cuts its' : 'cut their'} text off.`,
     },
     {
-      sel: '.pg-tab-label',
+      sel: '.pg-tab',
       role: 'tabLabel',
-      test: el => overflowsX(el) || el.offsetWidth > el.parentElement.clientWidth + 1,
-      say: n => `${n} of 4 tab labels ${n === 1 ? 'is' : 'are'} truncated.`,
+      test: el => cutsAny(el, '.pg-tab-label'),
+      say: n => `${n} of ${tabCount} tab labels ${n === 1 ? 'is' : 'are'} cut off.`,
     },
     {
       sel: '[data-role]',
@@ -191,9 +209,10 @@ function setupPlayground(platform) {
     {
       sel: '.pg-btn, .pg-row, .pg-tab',
       label: data.guidance.label,
+      // A button crushed to nothing is reported as gone, not as too short.
       test: el => {
         const { height } = el.getBoundingClientRect();
-        return height > 0 && height < data.guidance.size - 0.5;
+        return el.clientHeight > 0 && height < data.guidance.size - 0.5;
       },
       say: n => `${n} ${n === 1 ? 'target is' : 'targets are'} shorter than the recommended ${data.guidance.size}${data.guidance.unit}.`,
     },
@@ -210,21 +229,50 @@ function setupPlayground(platform) {
 
   const hitsFor = check => $$(check.sel, phone).filter(check.test);
 
-  // SC 1.4.4 asks for text up to 200%. iOS goes well past that, so a layout
-  // can break at AX5 and still meet the criterion. Walk the steps once per
-  // layout and note which checks already fail at 200% or less.
+  // What the screen and each piece of its text measure right now.
+  const watched = [phone, ...roleEls];
+  const sizes = () => watched.map(el => `${el.offsetWidth}x${el.offsetHeight}`).join();
+
+  // The naive screen is one that was drawn at the default text size, with the
+  // card frozen at the height that fitted then. That height is read from the
+  // layout every time, so the default step is exact at any screen width, in
+  // any font, and with any text spacing the reader has applied.
+  let baseline = '';
+
+  function freezeCard() {
+    phone.classList.add('is-naive');
+    phone.classList.remove('is-resilient');
+    applySizes(data.defaultIndex);
+    card.style.blockSize = 'auto';
+    const fitted = Math.ceil(card.getBoundingClientRect().height);
+    card.style.blockSize = '';
+    if (fitted) phone.style.setProperty('--pg-card-size', `${fitted}px`);
+    baseline = sizes();
+  }
+
+  // SC 1.4.4 asks for text up to 200%. Neither platform has one step that
+  // takes all text to exactly 200%, so a check counts toward 1.4.4 when it
+  // fails at or before the first step that takes its own text to 200% or
+  // more: AX3 for body text on iOS, where AX2 is only 194%. Where the platform
+  // never takes that text to 200%, every step counts, because the platform's
+  // own limit is then what can be asked. Walk the steps once per layout and
+  // note which checks fail inside that range. Anything that only breaks later
+  // is past what 1.4.4 covers.
   const failsBy200 = new Map();
 
   function checksFailingBy200(mode) {
-    const key = `${mode}|${phone.clientWidth}`;
+    const key = `${mode}|${baseline}`;
     if (!failsBy200.has(key)) {
+      if (failsBy200.size > 40) failsBy200.clear();
       const failing = new Set();
+      const reached = new Set();
       data.steps.forEach((_, i) => {
         applySizes(i);
         CHECKS.forEach(check => {
-          if (!check.role) return;
+          if (!check.role || reached.has(check)) return;
           const growth = sizeAt(data, check.role, i) / sizeAt(data, check.role, data.defaultIndex);
-          if (growth <= 2 && hitsFor(check).length) failing.add(check);
+          if (hitsFor(check).length) failing.add(check);
+          if (growth >= 2) reached.add(check);
         });
       });
       failsBy200.set(key, failing);
@@ -234,6 +282,7 @@ function setupPlayground(platform) {
 
   const largeContent = data.largeContentFrom ? setupLargeContent(phone) : null;
   let lastSignature = null;
+  let seen = '';
 
   function render(findings) {
     if (!findings.length) {
@@ -254,6 +303,7 @@ function setupPlayground(platform) {
 
     value.textContent = data.steps[index];
     slider.setAttribute('aria-valuetext', data.steps[index]);
+    freezeCard();
     phone.classList.toggle('is-naive', mode === 'naive');
     phone.classList.toggle('is-resilient', mode === 'resilient');
 
@@ -285,22 +335,23 @@ function setupPlayground(platform) {
     // land on something the reader cannot move.
     const scrollable = /^(auto|scroll)$/.test(getComputedStyle(body).overflowY);
     setScrollRegion(body, scrollable && overflowsY(body), 'Simulated screen content');
+
+    seen = sizes();
   }
 
   slider.addEventListener('input', update);
   modes.forEach(m => m.addEventListener('change', update));
 
   // Panels start hidden, and a hidden panel has no layout to measure. Watch
-  // for the screen gaining a size and take the measurements again then.
+  // for the screen gaining a size and take the measurements again then. The
+  // text is watched too: a reader who applies their own text spacing or font
+  // changes its size without touching the slider, and the results have to
+  // follow. Sizes this script set itself are already in `seen`.
   if ('ResizeObserver' in window) {
-    let seen = '';
-    new ResizeObserver(entries => {
-      const box = entries[0].contentRect;
-      const size = `${Math.round(box.inlineSize)}x${Math.round(box.blockSize)}`;
-      if (size === seen) return;
-      seen = size;
-      update();
-    }).observe(phone);
+    const observer = new ResizeObserver(() => {
+      if (sizes() !== seen) update();
+    });
+    watched.forEach(el => observer.observe(el));
   }
 
   update();
@@ -346,13 +397,17 @@ function setupLargeContent(phone) {
       if (on === enabled) return;
       enabled = on;
       if (!on) hide();
+      // While the tabs are real buttons, the selected one says so to
+      // assistive technology as well as to the eye.
       tabs.forEach(tab => {
         if (on) {
           tab.setAttribute('role', 'button');
           tab.setAttribute('tabindex', '0');
+          if (tab.classList.contains('is-current')) tab.setAttribute('aria-current', 'true');
         } else {
           tab.removeAttribute('role');
           tab.removeAttribute('tabindex');
+          tab.removeAttribute('aria-current');
         }
       });
     },

@@ -40,12 +40,12 @@
 
   /* Translucent washes layered over a surface */
   --wash-1: rgba(255, 255, 255, 0.022);
-  --wash-2: var(--wash-2);
+  --wash-2: rgba(255, 255, 255, 0.04);
   --wash-3: rgba(255, 255, 255, 0.055);
-  --wash-4: var(--wash-4);
+  --wash-4: rgba(255, 255, 255, 0.08);
   --wash-line: rgba(255, 255, 255, 0.07);
-  --wash-edge: var(--wash-edge);
-  --wash-none: var(--wash-none);
+  --wash-edge: rgba(255, 255, 255, 0.2);
+  --wash-none: rgba(255, 255, 255, 0);
   --wash-inset: rgba(255, 255, 255, 0.055);
 
   /* Code surfaces stay dark in both themes: the Prism theme is dark. */
@@ -1147,6 +1147,33 @@ a:focus-visible {
 }
 
 .scaling-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* A table of sentences, not figures. It keeps a readable width and lets its
+   container scroll, so no column is squeezed down to one word per line. */
+.scaling-table.mechanism-table {
+  min-width: 44rem;
+}
+
+.scaling-table.mechanism-table th,
+.scaling-table.mechanism-table td {
+  vertical-align: top;
+}
+
+.scaling-table.mechanism-table tbody th {
+  background: none;
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.scaling-table.mechanism-table tbody tr:hover th {
+  background: var(--wash-1);
+}
+
+.scaling-table.mechanism-table tbody tr:last-child th {
   border-bottom: none;
 }
 
@@ -2356,6 +2383,38 @@ h3 > a[target="_blank"]:hover {
   }
 }
 
+/* With room for both, the device stands beside its controls and its results,
+   so the screen and what broke on it can be read in one look. The controls
+   stay first in the source, and are reached before the screen they change. */
+@media (min-width: 52rem) {
+  .playground {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "device controls"
+      "device report";
+    column-gap: var(--space-8);
+  }
+
+  .playground-controls {
+    grid-area: controls;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  /* Named through the playground so it outranks the device's own rule,
+     which comes later in this file. Beside its controls the device has no
+     page gutter to reach into. */
+  .playground > .device {
+    --bleed: 0px;
+    grid-area: device;
+  }
+
+  .pg-report {
+    grid-area: report;
+  }
+}
+
 .pg-field {
   display: grid;
   gap: var(--space-2);
@@ -2454,48 +2513,317 @@ h3 > a[target="_blank"]:hover {
   background: var(--color-primary-subtle);
 }
 
-.playground-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  align-items: start;
+/* ---- the device ----
+ *
+ * Hardware first, then the screen inside it. Lengths in here are pixels on
+ * purpose: one point on iOS or one dp on Android is drawn as one CSS pixel,
+ * so the text sizes the script sets are the platform's own figures.
+ *
+ * The screens use each platform's own colours, not this page's. Every text
+ * pair below is 4.5:1 or better. The device stands out from the page at 3:1
+ * or better in both themes: by its rim on the dark page, and by its black
+ * bezel on the light one.
+ *
+ * On a narrow page the device reaches into the page gutter, to 8px from each
+ * edge. The gutter grows with the reader's text size and the device does not
+ * give that width up, so its screen stays as wide as a small phone's.
+ */
+
+.device {
+  --rim: #858a91;
+  --bleed: max(0px, var(--space-4) - 8px);
+  position: relative;
+  justify-self: center;
+  inline-size: calc(350px + 2 * var(--bezel));
+  max-inline-size: calc(100% + 2 * var(--bleed));
+  block-size: clamp(680px, 100vh - 96px, 726px);
+  margin-inline: calc(-1 * var(--bleed));
+  padding: calc(var(--bezel) - 2px);
+  border: 2px solid transparent;
+  border-radius: var(--corner);
+  background:
+    linear-gradient(#060607, #060607) padding-box,
+    linear-gradient(150deg, #a9aeb5, #777c83 32%, #92979e 58%, #70757c)
+      border-box;
+  box-shadow: var(--shadow-ambient-lg);
+  container-type: inline-size;
 }
 
-@media (min-width: 52rem) {
-  .playground-stage {
-    grid-template-columns: auto minmax(0, 1fr);
+/* Side buttons. They are drawn on an element of their own, behind the
+   screen. Drawn on the device itself they would be pseudo elements of an
+   ancestor of every label inside, and a contrast checker cannot tell what
+   those cover, so it holds each label back for a manual review. */
+.device-keys {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.device-keys::before,
+.device-keys::after {
+  content: "";
+  position: absolute;
+  inline-size: 3px;
+  border-radius: 2px;
+}
+
+.device-ios {
+  --bezel: 12px;
+  --corner: 60px;
+  --screen-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --screen-leading: 1.3;
+  --pinned-leading: 22px;
+  --row-size: 44px;
+  --button-size: 50px;
+  --tabbar-size: 49px;
+
+  --screen-bg: #000000;
+  --screen-top: #161618;
+  --screen-bar: #161618;
+  --screen-cell: #1c1c1e;
+  --screen-hud: #2c2c2e;
+  --screen-text: #ffffff;
+  --screen-text-2: #a3a3ab;
+  --screen-tint: #5aa7ff;
+  --screen-fill: #0a64dc;
+  --screen-on-fill: #ffffff;
+  --screen-pill: transparent;
+  --screen-on-pill: var(--screen-tint);
+  --screen-tab-on: var(--screen-tint);
+  --screen-line: #38383a;
+  --screen-mark: #7c7c84;
+}
+
+.device-ios .device-keys::before {
+  inset-inline-start: -5px;
+  inset-block-start: 118px;
+  block-size: 150px;
+  background: linear-gradient(
+    to bottom,
+    var(--rim) 0 26px,
+    transparent 26px 48px,
+    var(--rim) 48px 93px,
+    transparent 93px 105px,
+    var(--rim) 105px 150px
+  );
+}
+
+.device-ios .device-keys::after {
+  inset-inline-end: -5px;
+  inset-block-start: 180px;
+  block-size: 78px;
+  background: var(--rim);
+}
+
+.device-android {
+  --bezel: 10px;
+  --corner: 46px;
+  --screen-font:
+    Roboto, "Noto Sans", "Droid Sans", system-ui, -apple-system, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+  --screen-leading: 1.45;
+  --pinned-leading: 20px;
+  --row-size: 56px;
+  --button-size: 48px;
+  --tabbar-size: 80px;
+
+  --screen-bg: #10140f;
+  --screen-top: #10140f;
+  --screen-bar: #1d211b;
+  --screen-cell: #272b25;
+  --screen-hud: #272b25;
+  --screen-text: #e0e4da;
+  --screen-text-2: #c2c8bc;
+  --screen-tint: #9fd49b;
+  --screen-fill: #9fd49b;
+  --screen-on-fill: #083910;
+  --screen-pill: #3a4b3a;
+  --screen-on-pill: #d3e8d0;
+  --screen-tab-on: var(--screen-text);
+  --screen-line: #42493f;
+  --screen-mark: #c2c8bc;
+}
+
+.device-android .device-keys::before {
+  content: none;
+}
+
+.device-android .device-keys::after {
+  inset-inline-end: -5px;
+  inset-block-start: 150px;
+  block-size: 146px;
+  background: linear-gradient(
+    to bottom,
+    var(--rim) 0 42px,
+    transparent 42px 62px,
+    var(--rim) 62px 146px
+  );
+}
+
+@media (prefers-color-scheme: light) {
+  .device-ios {
+    --screen-bg: #f2f2f7;
+    --screen-top: #f9f9fb;
+    --screen-bar: #f9f9fb;
+    --screen-cell: #ffffff;
+    --screen-hud: #ffffff;
+    --screen-text: #000000;
+    --screen-text-2: #5c5c61;
+    --screen-tint: #0062d6;
+    --screen-fill: #0062d6;
+    --screen-line: #c6c6c8;
+    --screen-mark: #8a8a8f;
+  }
+
+  .device-android {
+    --screen-bg: #f7fbf1;
+    --screen-top: #f7fbf1;
+    --screen-bar: #ebefe5;
+    --screen-cell: #e5e9df;
+    --screen-hud: #e5e9df;
+    --screen-text: #191d16;
+    --screen-text-2: #42493f;
+    --screen-tint: #37693a;
+    --screen-fill: #37693a;
+    --screen-on-fill: #ffffff;
+    --screen-pill: #d3e8d0;
+    --screen-on-pill: #0f1f11;
+    --screen-line: #c2c8bc;
+    --screen-mark: #42493f;
   }
 }
 
-/* ---- the simulated screen ---- */
+@media (prefers-contrast: more) {
+  .device-ios,
+  .device-android {
+    --screen-line: var(--screen-text-2);
+    --screen-mark: var(--screen-text-2);
+  }
+}
+
+/* ---- the screen ---- */
 
 .phone {
   position: relative;
-  overflow-wrap: normal;
-  inline-size: 320px;
-  max-inline-size: 100%;
-  block-size: 520px;
+  block-size: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-2xl);
   overflow: hidden;
-  box-shadow: var(--shadow-ambient);
+  overflow-wrap: normal;
+  border-radius: calc(var(--corner) - var(--bezel));
+  font-family: var(--screen-font);
+  line-height: var(--screen-leading);
+  color: var(--screen-text);
+  background: var(--screen-bg);
+}
+
+/* Clock, camera and signal. Decoration only, and hidden from assistive
+   technology in the markup. */
+.phone-status {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: var(--screen-top);
+}
+
+.phone-time {
+  justify-self: center;
+}
+
+.phone-sensor {
+  background: #000000;
+}
+
+.phone-signal {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.phone-signal svg {
+  display: block;
+  inline-size: auto;
+  block-size: 12px;
+  fill: currentColor;
+}
+
+.device-ios .phone-status {
+  block-size: 50px;
+  padding-block-start: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.device-ios .phone-sensor {
+  inline-size: 108px;
+  block-size: 32px;
+  border-radius: 16px;
+}
+
+.device-android .phone-status {
+  block-size: 40px;
+  padding-inline: 22px 18px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.device-android .phone-time {
+  justify-self: start;
+}
+
+.device-android .phone-sensor {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+}
+
+.device-android .phone-signal {
+  justify-self: end;
+  gap: 4px;
 }
 
 .phone-topbar {
   flex: 0 0 auto;
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-bg-secondary);
-  border-bottom: 1px solid var(--color-border);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  background: var(--screen-top);
 }
 
 .pg-topbar-title {
   display: block;
-  font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--screen-text);
+}
+
+/* The system navigation bar keeps its title at one size at every Dynamic
+   Type setting, so this one is not scaled either. */
+.device-ios .phone-topbar {
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-block-end: 1px solid var(--screen-line);
+}
+
+.device-ios .pg-topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.device-android .phone-topbar {
+  min-block-size: 64px;
+  padding: 8px 16px;
+}
+
+.device-android .pg-topbar-title {
+  line-height: 1.27;
+  overflow-wrap: anywhere;
 }
 
 .phone-body {
@@ -2503,85 +2831,208 @@ h3 > a[target="_blank"]:hover {
   min-block-size: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  scrollbar-width: thin;
+  scrollbar-color: var(--screen-mark) transparent;
 }
 
+.device-ios .phone-body {
+  gap: 20px;
+  padding: 16px;
+}
+
+.device-android .phone-body {
+  gap: 8px;
+  padding: 8px 16px 16px;
+}
+
+/* The transparent borders on the card, button and list only show in forced
+   colours, where backgrounds are dropped and the shapes would vanish. */
 .pg-card {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 15px;
+  background: var(--screen-cell);
+  border: 1px solid transparent;
   overflow: hidden;
 }
 
+.device-ios .pg-card {
+  gap: 6px;
+  border-radius: 16px;
+}
+
+.device-android .pg-card {
+  gap: 4px;
+  border-radius: 12px;
+}
+
 .pg-card-title {
-  font-weight: 700;
-  color: var(--color-text-primary);
+  flex: 0 0 auto;
+  color: var(--screen-text);
+}
+
+.device-ios .pg-card-title {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.device-android .pg-card-title {
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .pg-card-body {
-  color: var(--color-text-secondary);
+  flex: 0 0 auto;
+  color: var(--screen-text-2);
 }
 
 .pg-btn {
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 var(--space-3);
-  font-weight: 600;
-  color: var(--color-on-accent);
-  background: var(--color-primary);
-  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  color: var(--screen-on-fill);
+  background: var(--screen-fill);
+  border: 1px solid transparent;
   overflow: hidden;
 }
 
-.pg-list {
+.pg-btn-label {
+  display: block;
+  max-inline-size: 100%;
+}
+
+.device-ios .pg-btn {
+  margin-block-start: 10px;
+  padding-inline: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+.device-android .pg-btn {
+  align-self: flex-start;
+  max-inline-size: 100%;
+  margin-block-start: 12px;
+  padding-inline: 23px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  border-radius: 9999px;
+}
+
+/* The list and its rows are named through the device so that the page's own
+   list spacing, measure and leading do not reach into the screen. */
+.device .pg-list {
   flex: 0 0 auto;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.pg-row {
+.device-ios .pg-list {
+  background: var(--screen-cell);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.device .pg-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-1);
-  border-bottom: 1px solid var(--color-border);
   min-inline-size: 0;
+  max-inline-size: none;
+  margin: 0;
+  line-height: inherit;
+  color: inherit;
   overflow: hidden;
+}
+
+.device-ios .pg-row {
+  gap: 12px;
+  padding-inline: 15px;
+}
+
+/* An inset list draws its separators from the text, not from the icon. The
+   line is a border, kept clear of the icon by a border image, so no row has
+   a background image behind its text. */
+.device-ios .pg-row {
+  --separator-inset: 49px;
+  border-block-start: 1px solid transparent;
+}
+
+.device-ios .pg-row + .pg-row {
+  border-image: linear-gradient(
+      to right,
+      transparent var(--separator-inset),
+      var(--screen-line) var(--separator-inset)
+    )
+    1;
+}
+
+@media (forced-colors: active) {
+  .device-ios .pg-row + .pg-row {
+    border-image: none;
+    border-block-start-color: CanvasText;
+  }
+}
+
+.device-android .pg-row {
+  gap: 16px;
 }
 
 .pg-row-icon {
   flex: 0 0 auto;
-  inline-size: 18px;
-  block-size: 18px;
-  color: var(--color-text-tertiary);
+}
+
+.device-ios .pg-row-icon {
+  inline-size: 22px;
+  block-size: 22px;
+  color: var(--screen-tint);
+}
+
+.device-android .pg-row-icon {
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--screen-text-2);
+}
+
+.pg-row-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
 }
 
 .pg-row-label {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-inline-size: 0;
-  color: var(--color-text-primary);
+  color: var(--screen-text);
 }
 
 .pg-row-meta {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  color: var(--screen-text-2);
+}
+
+.pg-row-chevron {
   flex: 0 0 auto;
-  color: var(--color-text-tertiary);
+  inline-size: 8px;
+  block-size: 14px;
+  color: var(--screen-mark);
 }
 
 .phone-tabbar {
   flex: 0 0 auto;
   display: flex;
-  background: var(--color-bg-secondary);
-  border-top: 1px solid var(--color-border);
+  background: var(--screen-bar);
   overflow: hidden;
+}
+
+.device-ios .phone-tabbar {
+  box-shadow: inset 0 1px 0 var(--screen-line);
 }
 
 .pg-tab {
@@ -2590,26 +3041,155 @@ h3 > a[target="_blank"]:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: var(--space-2) var(--space-1);
-  color: var(--color-text-tertiary);
+  justify-content: flex-start;
+  color: var(--screen-text-2);
   overflow: hidden;
 }
 
+.device-ios .pg-tab {
+  gap: 2px;
+  padding: 6px 2px 0;
+}
+
+.device-android .pg-tab {
+  gap: 4px;
+  padding: 12px 2px 16px;
+}
+
 .pg-tab.is-current {
-  color: var(--color-primary);
+  color: var(--screen-tab-on);
+}
+
+.pg-tab-pill {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  max-inline-size: 100%;
+}
+
+/* Material marks the current destination with a filled shape behind the
+   icon, so it is never told apart by colour alone. */
+.device-android .pg-tab-pill {
+  inline-size: 64px;
+  block-size: 32px;
+  border-radius: 16px;
+}
+
+.device-android .pg-tab.is-current .pg-tab-pill {
+  color: var(--screen-on-pill);
+  background: var(--screen-pill);
+  outline: 1px solid transparent;
 }
 
 .pg-tab-icon {
   flex: 0 0 auto;
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 24px;
+  block-size: 24px;
 }
 
+/* The current tab's icon is drawn solid, which is the second cue on iOS. */
+.pg-tab.is-current .pg-icon-solid {
+  fill: currentColor;
+}
+
+/* The label never gives up height to fit: a label that is too tall is cut
+   by its tab, which is what the fixed bar really does to it. */
 .pg-tab-label {
+  flex: 0 0 auto;
   display: block;
+  max-inline-size: 100%;
+  font-weight: 500;
   text-align: center;
+}
+
+.device-ios .pg-tab-label {
+  line-height: 1.2;
+}
+
+.device-android .pg-tab-label {
+  line-height: 1.34;
+}
+
+.device-android .pg-tab.is-current .pg-tab-label {
+  font-weight: 700;
+}
+
+/* Home indicator on iOS, gesture handle on Android. */
+.phone-home {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background: var(--screen-bar);
+}
+
+.phone-home::after {
+  content: "";
+  max-inline-size: 40%;
+  border-radius: 3px;
+  background: var(--screen-text);
+}
+
+.device-ios .phone-home {
+  block-size: 30px;
+  padding-block-start: 8px;
+}
+
+.device-ios .phone-home::after {
+  inline-size: 124px;
+  block-size: 5px;
+}
+
+.device-android .phone-home {
+  block-size: 22px;
+}
+
+.device-android .phone-home::after {
+  inline-size: 96px;
+  block-size: 4px;
+}
+
+/* A narrow device gives up some margin, as a small phone does, so the
+   default text size still fits on a 320px wide page. */
+@container (max-width: 330px) {
+  .device-ios .phone-sensor {
+    inline-size: 92px;
+  }
+
+  .device-ios .phone-body {
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .device-android .phone-body {
+    padding-inline: 12px;
+  }
+
+  .pg-card {
+    padding: 13px;
+  }
+
+  .device-ios .pg-row {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .device-ios .pg-row {
+    --separator-inset: 42px;
+  }
+
+  .device-ios .pg-row-icon {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .device-android .pg-row {
+    gap: 12px;
+  }
+
+  /* Four of the full-width shapes would not fit in one row here. */
+  .device-android .pg-tab-pill {
+    inline-size: 56px;
+  }
 }
 
 /* ---- naive build: fixed boxes, one-line labels, pinned leading ---- */
@@ -2618,59 +3198,43 @@ h3 > a[target="_blank"]:hover {
   overflow: hidden;
 }
 
+/* The card is frozen at the height that fits the default text size, which is
+   how a screen drawn at one size gets built. The script reads that height
+   from the layout and sets it here, so the default step is exact at any
+   screen width. */
 .phone.is-naive .pg-card {
-  block-size: 236px;
+  block-size: var(--pg-card-size, auto);
 }
 
 .phone.is-naive .pg-card-title,
+.phone.is-naive .pg-btn-label,
 .phone.is-naive .pg-row-label,
 .phone.is-naive .pg-row-meta,
-.phone.is-naive .pg-btn,
-.phone.is-naive .pg-topbar-title {
+.phone.is-naive .pg-tab-label {
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 /* A leading pinned in pixels is the classic cause of overlapping lines. */
 .phone.is-naive .pg-card-body {
-  line-height: 20px;
+  line-height: var(--pinned-leading);
 }
 
 .phone.is-naive .pg-row {
-  block-size: 44px;
+  block-size: var(--row-size);
 }
 
 /* The button is allowed to be crushed by the card's fixed height, which is
    how a call to action quietly disappears from the screen. */
 .phone.is-naive .pg-btn {
-  block-size: 44px;
   flex: 0 1 auto;
+  block-size: var(--button-size);
   min-block-size: 0;
 }
 
 .phone.is-naive .phone-tabbar {
-  block-size: 58px;
-}
-
-/* Without a cap the label sizes to its own text and never reports as cut. */
-.phone.is-naive .pg-tab-label {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-inline-size: 100%;
-}
-
-.playground[data-platform="android"] .phone.is-naive .pg-btn,
-.playground[data-platform="android"] .phone.is-naive .pg-row {
-  block-size: 48px;
-}
-
-.playground[data-platform="android"] .phone.is-naive .pg-btn {
-  flex: 0 1 auto;
-  min-block-size: 0;
-}
-
-.playground[data-platform="android"] .phone.is-naive .phone-tabbar {
-  block-size: 62px;
+  block-size: var(--tabbar-size);
 }
 
 /* ---- resilient build: same content, size follows content ---- */
@@ -2680,55 +3244,42 @@ h3 > a[target="_blank"]:hover {
 }
 
 .phone.is-resilient .pg-card {
-  block-size: auto;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 
-.phone.is-resilient .pg-card-body {
-  line-height: var(--lh-normal);
-}
-
 .phone.is-resilient .pg-btn {
-  block-size: auto;
-  min-block-size: 44px;
-  padding-block: var(--space-2);
-  white-space: normal;
+  min-block-size: var(--button-size);
+  padding-block: 10px;
   text-align: center;
 }
 
 .phone.is-resilient .pg-row {
-  block-size: auto;
-  min-block-size: 44px;
+  min-block-size: var(--row-size);
+  padding-block: 10px;
+}
+
+/* When the label and its value no longer share a line, the value moves under
+   the label and stays lined up with it. */
+.phone.is-resilient .pg-row-text {
   flex-wrap: wrap;
 }
 
 .phone.is-resilient .pg-row-label,
 .phone.is-resilient .pg-row-meta {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow-wrap: break-word;
-}
-
-.phone.is-resilient .pg-row-label,
-.phone.is-resilient .pg-row-meta,
-.phone.is-resilient .pg-card-title,
-.phone.is-resilient .pg-topbar-title,
-.phone.is-resilient .pg-tab-label {
-  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .phone.is-resilient .phone-tabbar {
-  block-size: auto;
-  min-block-size: 58px;
+  min-block-size: var(--tabbar-size);
   flex-wrap: wrap;
 }
 
-/* Each tab is as wide as its label needs, and the bar takes a second row
-   when four of them no longer fit in one. */
-.phone.is-resilient .pg-tab {
+/* Each Android destination is as wide as its label needs, and the bar takes
+   a second row when four of them no longer fit in one. The iOS bar keeps its
+   labels at one size, so its tabs stay equal. */
+.device-android .phone.is-resilient .pg-tab {
   flex: 1 1 auto;
-  padding-inline: 2px;
 }
 
 /* Drawn inside, because the tab bar would clip a ring drawn outside. */
@@ -2737,21 +3288,25 @@ h3 > a[target="_blank"]:hover {
   box-shadow: none;
 }
 
+/* The Large Content Viewer: the system's own enlarged copy of a bar item. */
 .pg-large-content {
   position: absolute;
   inset: 50% auto auto 50%;
   translate: -50% -50%;
   display: grid;
   justify-items: center;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-6);
+  gap: 10px;
+  min-inline-size: 150px;
+  max-inline-size: calc(100% - 32px);
+  padding: 24px 28px;
   font-size: 40px;
+  font-weight: 600;
   line-height: 1.2;
-  color: var(--color-text-primary);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-ambient-lg);
+  color: var(--screen-text);
+  background: var(--screen-hud);
+  border: 1px solid var(--screen-line);
+  border-radius: 28px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
 }
 
 .pg-large-content[hidden] {
@@ -2761,15 +3316,7 @@ h3 > a[target="_blank"]:hover {
 .pg-large-content .pg-tab-icon {
   inline-size: 72px;
   block-size: 72px;
-}
-
-.playground[data-platform="android"] .phone.is-resilient .pg-btn,
-.playground[data-platform="android"] .phone.is-resilient .pg-row {
-  min-block-size: 48px;
-}
-
-.playground[data-platform="android"] .phone.is-resilient .phone-tabbar {
-  min-block-size: 62px;
+  color: var(--screen-tint);
 }
 
 .phone-body:focus-visible {

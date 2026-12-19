@@ -12,7 +12,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 - Material Design 3 typography for Android with the non-linear font scaling values from the Android 14 to 17 source (up to 2.0x)
 - Interactive Dynamic Type demo (iOS) and Font Scaling demo (Android) with live preview across all sizes
 - WCAG 2.2 AA accessibility coverage (checked against the 12 December 2024 republication, the current version): SC 1.4.3 Contrast, 1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing, and SC 2.5.8 Target Size (Minimum) — including all five Target Size exceptions
-- Component playground on each platform tab: one screen built two ways, with a list of what breaks at each text size
+- Component playground on each platform tab: one screen built two ways on a drawn iPhone and Android phone, with a list of what breaks at each text size
 - Non-linear scaling chart and a gallery of real failures at maximum text size, each with its WCAG criterion and fix
 - Implementation code samples for UIKit, SwiftUI, Android XML, and Jetpack Compose
 - Sticky table of contents sidebar with scroll-aware highlighting

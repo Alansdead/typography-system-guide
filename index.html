@@ -430,11 +430,12 @@
                 <p>
                   Move the text size across the full iOS Dynamic Type range and watch a
                   real layout answer. Both screens hold identical content. The
-                  naive one pins heights and keeps labels on one line, the way
-                  most screens are built. The resilient one lets height follow
-                  content and lets text wrap. Everything reported underneath is
-                  measured from the live layout after the browser has laid it
-                  out, never predicted from the numbers.
+                  naive one freezes each box at the size that fits the default
+                  text and keeps labels on one line, the way most screens are
+                  built. The resilient one lets height follow content and lets
+                  text wrap. Everything listed under What broke is measured from
+                  the live layout after the browser has laid it out, never
+                  predicted from the numbers.
                 </p>
 
                 <div class="playground" data-platform="ios">
@@ -486,110 +487,160 @@
                     </fieldset>
                   </div>
 
-                  <div class="playground-stage">
+                  <div class="device device-ios">
+                    <span class="device-keys" aria-hidden="true"></span>
                     <div
                       class="phone is-naive"
                       id="ios-pg-phone"
                       role="group"
                       aria-label="Simulated iOS screen"
                     >
-                      <div class="phone-topbar">
-                        <span class="pg-topbar-title" data-role="topbar">Orders</span>
+                      <div class="phone-status" aria-hidden="true">
+                        <span class="phone-time">9:41</span>
+                        <span class="phone-sensor"></span>
+                        <span class="phone-signal">
+                          <svg viewBox="0 0 18 12" focusable="false">
+                            <rect y="8" width="3" height="4" rx="0.8"/>
+                            <rect x="5" y="5.5" width="3" height="6.5" rx="0.8"/>
+                            <rect x="10" y="3" width="3" height="9" rx="0.8"/>
+                            <rect x="15" width="3" height="12" rx="0.8"/>
+                          </svg>
+                          <svg viewBox="0 0 17 12" focusable="false">
+                            <path d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.9 10.9 0 0 0 8.5.5C5.6.5 3 1.6 1 3.5l1.2 1.3a9.1 9.1 0 0 1 6.3-2.5z"/>
+                            <path d="M8.5 6.1c1.4 0 2.6.5 3.6 1.4l1.2-1.3a7 7 0 0 0-9.6 0l1.2 1.3c1-.9 2.2-1.4 3.6-1.4z"/>
+                            <path d="M8.5 11.5l2.4-2.6a3.4 3.4 0 0 0-4.8 0z"/>
+                          </svg>
+                          <svg viewBox="0 0 27 12" focusable="false">
+                            <rect x="0.5" y="0.5" width="23" height="11" rx="3.3" fill="none" stroke="currentColor" opacity="0.45"/>
+                            <rect x="2" y="2" width="20" height="8" rx="2"/>
+                            <path d="M25 4v4c.9-.3 1.5-1.1 1.5-2S25.9 4.3 25 4z" opacity="0.5"/>
+                          </svg>
+                        </span>
                       </div>
 
-                      <div
-                        class="phone-body"
-                        id="ios-pg-body"
-                      >
+                      <div class="phone-topbar">
+                        <span class="pg-topbar-title">Cart</span>
+                      </div>
+
+                      <div class="phone-body" id="ios-pg-body">
                         <div class="pg-card">
                           <span class="pg-card-title" data-role="cardTitle">
-                            Order 4821
+                            Your delivery
                           </span>
                           <span class="pg-card-body" data-role="cardBody">
                             Arriving Thursday between 9am and 1pm. You can change
                             the window until Wednesday evening.
                           </span>
                           <span class="pg-btn" data-role="button">
-                            Continue to checkout
+                            <span class="pg-btn-label">Go to checkout</span>
                           </span>
                         </div>
 
                         <ul class="pg-list">
-                      <li class="pg-row">
-                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
-                        <span class="pg-row-label" data-role="rowLabel">Delivery window</span>
-                        <span class="pg-row-meta" data-role="rowMeta">9:00 to 13:00</span>
-                      </li>
-                      <li class="pg-row">
-                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
-                        <span class="pg-row-label" data-role="rowLabel">Payment method</span>
-                        <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
-                      </li>
-                      <li class="pg-row">
-                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-8.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
-                        <span class="pg-row-label" data-role="rowLabel">Contact</span>
-                        <span class="pg-row-meta" data-role="rowMeta">Text message</span>
-                      </li>
+                          <li class="pg-row">
+                            <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.3" r="2.3"/></svg>
+                            <span class="pg-row-text">
+                              <span class="pg-row-label" data-role="rowLabel">Address</span>
+                              <span class="pg-row-meta" data-role="rowMeta">Home</span>
+                            </span>
+                            <svg class="pg-row-chevron" viewBox="0 0 8 14" fill="none"
+                              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg>
+                          </li>
+                          <li class="pg-row">
+                            <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg>
+                            <span class="pg-row-text">
+                              <span class="pg-row-label" data-role="rowLabel">Payment</span>
+                              <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
+                            </span>
+                            <svg class="pg-row-chevron" viewBox="0 0 8 14" fill="none"
+                              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg>
+                          </li>
+                          <li class="pg-row">
+                            <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4 3.5v-3.5h-.5a2 2 0 0 1-2-2z"/></svg>
+                            <span class="pg-row-text">
+                              <span class="pg-row-label" data-role="rowLabel">Updates</span>
+                              <span class="pg-row-meta" data-role="rowMeta">By text</span>
+                            </span>
+                            <svg class="pg-row-chevron" viewBox="0 0 8 14" fill="none"
+                              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg>
+                          </li>
                         </ul>
                       </div>
 
                       <div class="phone-tabbar">
-                      <div class="pg-tab is-current">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                        <div class="pg-tab">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path class="pg-icon-solid" d="M4 10.6 12 4l8 6.6V19a1 1 0 0 1-1 1h-4.6v-5.6H9.6V20H5a1 1 0 0 1-1-1z"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                        </div>
+                        <div class="pg-tab">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Search</span>
+                        </div>
+                        <div class="pg-tab is-current">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M3 4.5h2.4L6.1 8"/><path class="pg-icon-solid" d="M6.1 8h13.4l-1.7 7H7.6z"/><circle class="pg-icon-solid" cx="9.3" cy="19" r="1.3"/><circle class="pg-icon-solid" cx="16.6" cy="19" r="1.3"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Cart</span>
+                        </div>
+                        <div class="pg-tab">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><circle class="pg-icon-solid" cx="12" cy="8.4" r="3.6"/><path class="pg-icon-solid" d="M5 20a7 7 0 0 1 14 0z"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Account</span>
+                        </div>
                       </div>
-                      <div class="pg-tab">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Search</span>
-                      </div>
-                      <div class="pg-tab">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="11" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Cart</span>
-                      </div>
-                      <div class="pg-tab">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Account</span>
-                      </div>
-                      </div>
+                      <div class="phone-home" aria-hidden="true"></div>
                     </div>
+                  </div>
 
-                    <div class="pg-report">
-                      <h4 class="pg-report-title">What broke</h4>
-                      <div
-                        class="pg-report-body"
-                        id="ios-pg-report"
-                        role="status"
-                        aria-live="polite"
-                      ></div>
-                      <p class="pg-note">
-                        The button and tab bar above are pictures of controls,
-                        not controls, so they carry no tab stop and no role. The
-                        exception is the resilient tab bar from AX1 up. Hover,
-                        focus or tap a tab there to see the Large Content
-                        Viewer, which shows its label at a readable size.
-                      </p>
-                    </div>
+                  <div class="pg-report">
+                    <h4 class="pg-report-title">What broke</h4>
+                    <div
+                      class="pg-report-body"
+                      id="ios-pg-report"
+                      role="status"
+                      aria-live="polite"
+                    ></div>
+                    <p class="pg-note">
+                      The button and tab bar on the screen are pictures of
+                      controls, not controls, so they carry no tab stop and no
+                      role. The exception is the resilient tab bar from AX1 up.
+                      Hover, focus or tap a tab there to see the Large Content
+                      Viewer, which shows its label at a readable size. The
+                      navigation bar title stays at one size at every setting,
+                      as the standard inline title does on iOS.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -1110,11 +1161,12 @@ Image(systemName:"star.fill")
                 <p>
                   Move the text size across the full Android font scale range and watch a
                   real layout answer. Both screens hold identical content. The
-                  naive one pins heights and keeps labels on one line, the way
-                  most screens are built. The resilient one lets height follow
-                  content and lets text wrap. Everything reported underneath is
-                  measured from the live layout after the browser has laid it
-                  out, never predicted from the numbers.
+                  naive one freezes each box at the size that fits the default
+                  text and keeps labels on one line, the way most screens are
+                  built. The resilient one lets height follow content and lets
+                  text wrap. Everything listed under What broke is measured from
+                  the live layout after the browser has laid it out, never
+                  predicted from the numbers.
                 </p>
 
                 <div class="playground" data-platform="android">
@@ -1161,108 +1213,139 @@ Image(systemName:"star.fill")
                     </fieldset>
                   </div>
 
-                  <div class="playground-stage">
+                  <div class="device device-android">
+                    <span class="device-keys" aria-hidden="true"></span>
                     <div
                       class="phone is-naive"
                       id="android-pg-phone"
                       role="group"
                       aria-label="Simulated Android screen"
                     >
-                      <div class="phone-topbar">
-                        <span class="pg-topbar-title" data-role="topbar">Orders</span>
+                      <div class="phone-status" aria-hidden="true">
+                        <span class="phone-time">9:30</span>
+                        <span class="phone-sensor"></span>
+                        <span class="phone-signal">
+                          <svg viewBox="0 0 16 12" focusable="false">
+                            <path d="M8 11.7 0.7 3.4a10.9 10.9 0 0 1 14.6 0z"/>
+                          </svg>
+                          <svg viewBox="0 0 12 12" focusable="false">
+                            <path d="M11.5 0.5v11h-11z"/>
+                          </svg>
+                          <svg viewBox="0 0 22 12" focusable="false">
+                            <rect x="0.5" y="0.5" width="18" height="11" rx="3"/>
+                            <path d="M19.8 3.8h.7c.6 0 1 .4 1 1v2.4c0 .6-.4 1-1 1h-.7z"/>
+                          </svg>
+                        </span>
                       </div>
 
-                      <div
-                        class="phone-body"
-                        id="android-pg-body"
-                      >
+                      <div class="phone-topbar">
+                        <span class="pg-topbar-title" data-role="topbar">Cart</span>
+                      </div>
+
+                      <div class="phone-body" id="android-pg-body">
                         <div class="pg-card">
                           <span class="pg-card-title" data-role="cardTitle">
-                            Order 4821
+                            Your delivery
                           </span>
                           <span class="pg-card-body" data-role="cardBody">
                             Arriving Thursday between 9am and 1pm. You can change
                             the window until Wednesday evening.
                           </span>
                           <span class="pg-btn" data-role="button">
-                            Continue to checkout
+                            <span class="pg-btn-label">Go to checkout</span>
                           </span>
                         </div>
 
                         <ul class="pg-list">
-                      <li class="pg-row">
-                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
-                        <span class="pg-row-label" data-role="rowLabel">Delivery window</span>
-                        <span class="pg-row-meta" data-role="rowMeta">9:00 to 13:00</span>
-                      </li>
-                      <li class="pg-row">
-                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
-                        <span class="pg-row-label" data-role="rowLabel">Payment method</span>
-                        <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
-                      </li>
-                      <li class="pg-row">
-                        <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-8.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
-                        <span class="pg-row-label" data-role="rowLabel">Contact</span>
-                        <span class="pg-row-meta" data-role="rowMeta">Text message</span>
-                      </li>
+                          <li class="pg-row">
+                            <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.3" r="2.3"/></svg>
+                            <span class="pg-row-text">
+                              <span class="pg-row-label" data-role="rowLabel">Address</span>
+                              <span class="pg-row-meta" data-role="rowMeta">Home</span>
+                            </span>
+                          </li>
+                          <li class="pg-row">
+                            <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg>
+                            <span class="pg-row-text">
+                              <span class="pg-row-label" data-role="rowLabel">Payment</span>
+                              <span class="pg-row-meta" data-role="rowMeta">Visa 4821</span>
+                            </span>
+                          </li>
+                          <li class="pg-row">
+                            <svg class="pg-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4 3.5v-3.5h-.5a2 2 0 0 1-2-2z"/></svg>
+                            <span class="pg-row-text">
+                              <span class="pg-row-label" data-role="rowLabel">Updates</span>
+                              <span class="pg-row-meta" data-role="rowMeta">By text</span>
+                            </span>
+                          </li>
                         </ul>
                       </div>
 
                       <div class="phone-tabbar">
-                      <div class="pg-tab is-current">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                        <div class="pg-tab">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path class="pg-icon-solid" d="M4 10.6 12 4l8 6.6V19a1 1 0 0 1-1 1h-4.6v-5.6H9.6V20H5a1 1 0 0 1-1-1z"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Home</span>
+                        </div>
+                        <div class="pg-tab">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Search</span>
+                        </div>
+                        <div class="pg-tab is-current">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><path d="M3 4.5h2.4L6.1 8"/><path class="pg-icon-solid" d="M6.1 8h13.4l-1.7 7H7.6z"/><circle class="pg-icon-solid" cx="9.3" cy="19" r="1.3"/><circle class="pg-icon-solid" cx="16.6" cy="19" r="1.3"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Cart</span>
+                        </div>
+                        <div class="pg-tab">
+                          <span class="pg-tab-pill">
+                            <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round"
+                              stroke-linejoin="round" aria-hidden="true"
+                              focusable="false"><circle class="pg-icon-solid" cx="12" cy="8.4" r="3.6"/><path class="pg-icon-solid" d="M5 20a7 7 0 0 1 14 0z"/></svg>
+                          </span>
+                          <span class="pg-tab-label" data-role="tabLabel">Account</span>
+                        </div>
                       </div>
-                      <div class="pg-tab">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Search</span>
-                      </div>
-                      <div class="pg-tab">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="11" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Cart</span>
-                      </div>
-                      <div class="pg-tab">
-                        <svg class="pg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="1.7" stroke-linecap="round"
-                          stroke-linejoin="round" aria-hidden="true"
-                          focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-                        <span class="pg-tab-label" data-role="tabLabel">Account</span>
-                      </div>
-                      </div>
+                      <div class="phone-home" aria-hidden="true"></div>
                     </div>
+                  </div>
 
-                    <div class="pg-report">
-                      <h4 class="pg-report-title">What broke</h4>
-                      <div
-                        class="pg-report-body"
-                        id="android-pg-report"
-                        role="status"
-                        aria-live="polite"
-                      ></div>
-                      <p class="pg-note">
-                        The button and tab bar above are pictures of controls,
-                        not controls. They carry no tab stop and no role, so a
-                        screen reader user is never handed a dead button.
-                      </p>
-                    </div>
+                  <div class="pg-report">
+                    <h4 class="pg-report-title">What broke</h4>
+                    <div
+                      class="pg-report-body"
+                      id="android-pg-report"
+                      role="status"
+                      aria-live="polite"
+                    ></div>
+                    <p class="pg-note">
+                      The button and tab bar on the screen are pictures of
+                      controls, not controls. They carry no tab stop and no
+                      role, so a screen reader user is never handed a dead
+                      button.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -1577,9 +1660,24 @@ Text(
                       platform's own limit
                     </li>
                     <li>
-                      iOS goes past 200%. A layout that first breaks at AX3 or
-                      above may still meet this criterion, but it is broken for
-                      the people who use those sizes
+                      EN 301 549 V4.1.1 (September 2026) makes that wording its
+                      requirement for non-web software, which includes apps, in
+                      clause 11.1.4.4: text resizes to 200%, or as far as the
+                      platform's own text sizing goes where that stops short
+                    </li>
+                    <li>
+                      iOS has no single step that means 200%. Body text is
+                      194% at AX2 and 235% at AX3, so AX3 is the first size
+                      that shows body text at 200% or more. Larger sizes go
+                      past what this criterion asks of body text, but a layout
+                      that breaks there is still broken for the people who use
+                      them
+                    </li>
+                    <li>
+                      Text in bars that cannot grow, such as tab bars, is a
+                      case W3C has not settled. iOS offers the Large Content
+                      Viewer for it and Android has no direct equivalent. See
+                      <a href="#sc-matf-resize">where the discussion stands</a>
                     </li>
                   </ul>
                 </div>
@@ -1836,8 +1934,14 @@ Text(
                         text, so it cannot meet 1.4.4 by itself
                       </li>
                       <li>
+                        <strong>Browsers:</strong>
+                        Page zoom, such as Page Zoom in Safari and the zoom
+                        setting in Chrome
+                      </li>
+                      <li>
                         <strong>WebViews:</strong>
-                        Built-in browser zoom functionality
+                        Page zoom only where the host app provides it. A web
+                        view does not come with the browser's zoom controls
                       </li>
                     </ul>
                   </div>
@@ -1847,11 +1951,13 @@ Text(
                       <li>
                         <strong>iOS:</strong>
                         Zoom, the built-in screen magnifier (three-finger double
-                        tap)
+                        tap). Confirmed by the W3C working group on
+                        5 December 2026
                       </li>
                       <li>
                         <strong>Android:</strong>
-                        Magnification, including its gestures
+                        Magnification, including its gestures. Proposed by the
+                        W3C task force, not yet agreed
                       </li>
                       <li>
                         <strong>Both:</strong>
@@ -1864,6 +1970,159 @@ Text(
                     </p>
                   </div>
                 </div>
+
+                <p>
+                  On 5 December 2026 the W3C Accessibility Guidelines Working
+                  Group gave its
+                  <a
+                    href="https://github.com/w3c/wcag/issues/4717#issuecomment-7430482258"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >response on iOS Zoom</a>. The three-finger Zoom is assistive
+                  technology, in the same way as the screen magnifiers that
+                  come with Windows, macOS and Linux, so it cannot be relied
+                  on to meet 1.4.4. Being part of the operating system does not
+                  change that. The response adds that WCAG itself is not
+                  written to cover native apps.
+                </p>
+
+                <h4>How each way of making text bigger is classified</h4>
+                <p>
+                  The same word, zoom, is used for features that behave very
+                  differently. This table separates them. It is adapted from
+                  the
+                  <a
+                    href="https://github.com/w3c/matf/issues/135#issuecomment-7806089321"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >working table</a>
+                  that the W3C Mobile Accessibility Task Force posted on
+                  17 December 2026. Only the rows marked confirmed, or resting
+                  on a WCAG technique, are settled. The rest are proposed or
+                  still open.
+                </p>
+                <div class="scaling-table-container">
+                  <table class="scaling-table mechanism-table">
+                    <caption>
+                      Ways to make text bigger on iOS and Android, and whether
+                      each counts as assistive technology for SC 1.4.4. Read on
+                      18 December 2026
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Mechanism</th>
+                        <th scope="col">iOS</th>
+                        <th scope="col">Android</th>
+                        <th scope="col">What changes on screen</th>
+                        <th scope="col">Assistive technology?</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">System text size</th>
+                        <td>Text Size and Larger Text (Dynamic Type)</td>
+                        <td>Font size</td>
+                        <td>
+                          Text grows where the app supports it, and the layout
+                          can reflow. Website text may not follow it, and a web
+                          view depends on its host app and content
+                        </td>
+                        <td>No (proposed)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Text size control in an app or website</th>
+                        <td>The product's own control</td>
+                        <td>The product's own control</td>
+                        <td>Text grows in the part the product decides</td>
+                        <td>
+                          No. It is WCAG technique
+                          <a
+                            href="https://www.w3.org/WAI/WCAG22/Techniques/general/G178"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >G178</a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Display scaling</th>
+                        <td>Display Zoom</td>
+                        <td>Display size</td>
+                        <td>
+                          Text, icons and controls all grow, and layouts can
+                          adapt
+                        </td>
+                        <td>No (proposed)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Browser page zoom</th>
+                        <td>Page Zoom in Safari</td>
+                        <td>Zoom in Chrome</td>
+                        <td>
+                          Web content grows and can reflow. A web view has it
+                          only if the host app provides it
+                        </td>
+                        <td>
+                          No. It is WCAG technique
+                          <a
+                            href="https://www.w3.org/WAI/WCAG22/Techniques/general/G142"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >G142</a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Pinch-to-zoom on a web page</th>
+                        <td>Spread two fingers</td>
+                        <td>Spread two fingers</td>
+                        <td>
+                          The page is enlarged without reflow, so a line may
+                          need panning to read
+                        </td>
+                        <td>
+                          Under discussion in
+                          <a
+                            href="https://github.com/w3c/wcag/issues/730"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >WCAG issue 730</a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Screen magnification</th>
+                        <td>Zoom</td>
+                        <td>Magnification</td>
+                        <td>
+                          The whole screen, or a region of it, is enlarged
+                          without reflow
+                        </td>
+                        <td>
+                          Yes on iOS (confirmed). Yes on Android (proposed)
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Enlarging one control on demand</th>
+                        <td>Large Content Viewer</td>
+                        <td>No direct equivalent identified</td>
+                        <td>
+                          One control's label and icon are shown larger while
+                          it is touched and held
+                        </td>
+                        <td>Open</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  The threads offer two ways to tell the two groups apart. One
+                  is where the enlarging happens: a text size setting is acted
+                  on by the app itself, while a magnifier works on the finished
+                  screen, outside the app. The other is who does the work: a
+                  magnifier keeps working whatever the people who built the app
+                  did, so counting it would leave the user to find the
+                  workaround. Neither is an agreed W3C test. The task force is
+                  asking for criteria that draw the line the same way on the
+                  web, in apps and in web views.
+                </p>
               </div>
 
               <div class="section">
@@ -2326,6 +2585,17 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                     </tbody>
                   </table>
                 </div>
+                <p>
+                  No iOS text style reaches 200% at the seven standard sizes,
+                  which end at xxxLarge. Callout, Subhead, Footnote and both
+                  Caption styles first reach it at AX2. Body, Headline, Title 2
+                  and Title 3 first reach it at AX3. Title 1 reaches it only at
+                  AX5, and Large Title never does. So the size to check for
+                  SC 1.4.4 depends on the text style, and for body text it is
+                  AX3. That follows the reading recorded in the W3C task
+                  force's thread. W3C has not yet agreed how 200% should be
+                  measured on a scale like this.
+                </p>
 
                 <div class="scaling-table-container">
                   <table class="scaling-table">
@@ -2446,6 +2716,22 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                     the criterion, and it does not help an app that ignores the
                     system text size.
                   </p>
+                  <p>
+                    <a
+                      href="https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >EN 301 549 V4.1.1 (PDF)</a>, published in September 2026,
+                    goes one step further for non-web software, which includes
+                    apps. Its clause 11.1.4.4 makes that wording the
+                    requirement: text resizes to 200%, or up to the platform's
+                    own text sizing where that does not reach 200% for all
+                    text. Clause 11.7 separately requires an app to
+                    follow the user's settings for the platform's documented
+                    accessibility features, unless not following one is
+                    essential to what the app does. Its notes name text size
+                    as one of those features.
+                  </p>
                 </div>
               </div>
 
@@ -2457,7 +2743,8 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                   Six ways a screen breaks when text is at its largest, with the
                   WCAG criterion each one can fail and the change that fixes it.
                   SC 1.4.4 covers text up to 200%. On iOS, body text is still
-                  under that at AX2, so check there as well as at AX5.
+                  under that at AX2 and first passes it at AX3, so check there
+                  as well as at AX5.
                 </p>
                 <div class="failure-grid">
                   <article class="failure-card">
@@ -2599,7 +2886,9 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                           </li>
                           <li>
                             Tap
-                            <strong>Font size and style</strong>
+                            <strong>Font size and style</strong>. The name varies by
+                            manufacturer, and searching Settings for Font size
+                            finds it
                           </li>
                           <li>Test all sizes (Small to Huge)</li>
                           <li>
@@ -2723,6 +3012,11 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                       <label class="checklist-item">
                         <input type="checkbox" />
                         Verify layout adapts without breaks at AX5 (body ~310%)
+                      </label>
+                      <label class="checklist-item">
+                        <input type="checkbox" />
+                        Check that nothing is lost at AX3, the first size that
+                        takes body text past 200%
                       </label>
                       <label class="checklist-item">
                         <input type="checkbox" />
@@ -2859,6 +3153,130 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                       guide come from Apple and Android sources, not from W3C.
                     </li>
                   </ul>
+
+                  <h4 id="sc-matf-resize" class="section-anchor">
+                    Where the Resize Text discussion stands
+                  </h4>
+                  <p>
+                    WCAG2Mobile does not yet say how 1.4.4 applies to apps. In
+                    the published draft and in the editor's draft of
+                    3 December 2026, the task force's own comment on this
+                    criterion is still a placeholder that points to its
+                    <a
+                      href="https://github.com/w3c/matf/issues/3"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >open thread on Resize Text</a>. That thread became active again in
+                    December 2026, alongside a
+                    <a
+                      href="https://github.com/w3c/matf/issues/135"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >thread on zoom terminology</a>
+                    and a
+                    <a
+                      href="https://github.com/w3c/wcag/issues/730"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >WCAG thread on mobile browsers</a>. This is where they stood when
+                    read on 18 December 2026. The task force has this work
+                    under its Third Draft, which is due on 1 April 2027.
+                  </p>
+
+                  <h5>Settled</h5>
+                  <ul>
+                    <li>
+                      <strong>iOS Zoom is assistive technology.</strong>
+                      The working group's
+                      <a
+                        href="https://github.com/w3c/wcag/issues/4717#issuecomment-7430482258"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >response of 5 December 2026</a>
+                      says it cannot be relied on to meet 1.4.4, although it is
+                      built into the system.
+                    </li>
+                    <li>
+                      <strong>Browser page zoom and a product's own text size
+                      control are not.</strong>
+                      Both are existing WCAG techniques, G142 and G178.
+                    </li>
+                  </ul>
+
+                  <h5>Proposed, not yet agreed</h5>
+                  <ul>
+                    <li>
+                      <strong>System text size and display scaling are
+                      accessibility features, not assistive technology.</strong>
+                      That means Dynamic Type and Display Zoom on iOS, and Font
+                      size and Display size on Android.
+                    </li>
+                    <li>
+                      <strong>Android Magnification is assistive
+                      technology,</strong>
+                      on the same grounds as iOS Zoom.
+                    </li>
+                  </ul>
+
+                  <h5>Still open</h5>
+                  <ul>
+                    <li>
+                      <strong>How to measure 200%.</strong>
+                      The task force has open items on non-linear scaling and
+                      on working out a text size as a percentage. Neither has
+                      an answer yet.
+                    </li>
+                    <li>
+                      <strong>Text in constrained spaces.</strong>
+                      Tab bar labels and similar text often cannot reach 200%
+                      without breaking the layout. The allowance in WCAG2ICT
+                      and EN 301 549 gives large headings as its example of
+                      text the platform does not scale all the way. The
+                      threads note that it says nothing about small text held
+                      in a fixed space.
+                    </li>
+                    <li>
+                      <strong>Large Content Viewer.</strong>
+                      Whether it can be relied on for text that stays small,
+                      and what an Android app should do, since no direct
+                      Android equivalent has been identified.
+                    </li>
+                    <li>
+                      <strong>Following the system text size.</strong>
+                      The task force is asking whether respecting the user's
+                      text size setting is part of this criterion. If it is, an
+                      app that keeps its text at the default size fails, even
+                      though the screen can still be magnified. EN 301 549
+                      already asks for this in a clause of its own, 11.7.
+                    </li>
+                    <li>
+                      <strong>Pinch-to-zoom on a web page.</strong>
+                      The task force lists it as under discussion. Replies in
+                      the WCAG thread on 17 December 2026 treat it as an
+                      acceptable way to meet 1.4.4 on the web. There is no
+                      working group response on it.
+                    </li>
+                    <li>
+                      <strong>Whether the answer for the web binds app
+                      audits.</strong>
+                      One view in the WCAG thread is that EN 301 549 speaks of
+                      the platform's text sizing capabilities without
+                      separating text size settings from system zoom, so an
+                      audit against that standard need not follow the response
+                      on iOS Zoom.
+                    </li>
+                  </ul>
+
+                  <h5>What this guide does in the meantime</h5>
+                  <p>
+                    It takes the stricter reading. Support the system text
+                    size, do not count a screen magnifier, and check each text
+                    style at the first size that takes it to 200% or more. On
+                    iOS that is AX3 for body text. On Android it is the 2.0x
+                    setting, where larger text stops short and the platform's
+                    own limit applies. The playgrounds on the iOS and Android
+                    tabs label their findings the same way.
+                  </p>
                   <p
                     style="
                       font-size: 0.875rem;
@@ -2869,9 +3287,11 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                     Last reviewed on 17 December 2026 against WCAG 2.2 (republished
                     12 December 2024), WCAG2ICT (Group Note, 11 December 2025),
                     WCAG2Mobile (Group Draft Note, 6 May 2025), Apple's Human
-                    Interface Guidelines and the Android 14, 15 and 16 source.
+                    Interface Guidelines and the Android 14 to 17 source.
                     WCAG 3.0 is still a Working Draft (10 September 2026), so it
-                    is not used here.
+                    is not used here. The W3C discussion threads on Resize Text
+                    and EN 301 549 V4.1.1 (September 2026) were read on
+                    18 December 2026.
                   </p>
                 </div>
               </div>
