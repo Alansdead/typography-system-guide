@@ -9,7 +9,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 ## Features
 
 - Complete iOS type scale with specs for all 12 Dynamic Type sizes (xSmall → AX5), including Larger Accessibility Sizes
-- Material Design 3 typography for Android with the non-linear font scaling values from the Android 14, 15 and 16 source (up to 2.0x)
+- Material Design 3 typography for Android with the non-linear font scaling values from the Android 14 to 17 source (up to 2.0x)
 - Interactive Dynamic Type demo (iOS) and Font Scaling demo (Android) with live preview across all sizes
 - WCAG 2.2 AA accessibility coverage (checked against the 12 December 2024 republication, the current version): SC 1.4.3 Contrast, 1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing, and SC 2.5.8 Target Size (Minimum) — including all five Target Size exceptions
 - Component playground on each platform tab: one screen built two ways, with a list of what breaks at each text size

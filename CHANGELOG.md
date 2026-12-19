@@ -4,6 +4,13 @@
 
 ## [4.0, unreleased]
 
+**Currency update, 19 December 2026**
+
+- Android 17: the 2.0x font scale table in `FontScaleConverterFactory` on the `android-17.0.0_r2` release tag matches the guide's table, so the Android scaling note and README now say Android 14 to 17. The "Last reviewed" footnote is unchanged, because the full review was on 17 December.
+- Prism updated from 1.29.0 to 1.30.0, which fixes a security issue (CVE-2024-53382).
+- Corrected the 22 September 2026 entry below: W3C lists every correction in the December 2024 WCAG 2.2 republication as editorial.
+- WCAG2Mobile: W3C has not yet published the new draft planned for late 2026, so the MATF section still describes the 6 May 2025 Group Draft Note.
+
 **Accessibility audit of this page**
 
 - At 320px wide, the page scrolled sideways with text at 200% (SC 1.4.4) and with WCAG text spacing applied (SC 1.4.12). Both now fit, on every tab.
@@ -41,7 +48,7 @@
 
 - Confirmed WCAG 2.2 is still the newest released version: W3C Recommendation, republished 12 December 2024. WCAG 3.0 remains a W3C Working Draft (latest 10 September 2026), so there is nothing newer to target.
 - Confirmed WCAG2Mobile is still a W3C Group Draft Note published 6 May 2025 — the existing label and caveat were already correct.
-- Updated the WCAG 2.2 publication date in three places (accessibility intro card, MATF section, review footnote) from "October 2023" to note the 12 December 2024 republication. That errata release was not purely editorial: it modified the definitions of *single pointer*, *used in an unusual or restricted way*, *motion animation*, and *programmatically determined*, and reformatted Target Size (Minimum) — one of the criteria this guide covers.
+- Updated the WCAG 2.2 publication date in three places (accessibility intro card, MATF section, review footnote) from "October 2023" to note the 12 December 2024 republication. W3C lists every correction in that republication as editorial. They include wording changes to the definitions of *single pointer*, *used in an unusual or restricted way*, *motion animation* and *programmatically determined*, and the list formatting of Target Size (Minimum).
 - Corrected the MATF section's claim that WCAG 2.2 supersedes WCAG 2.1. The spec states the opposite: publishing 2.2 "does not deprecate or supersede WCAG 2.0 or WCAG 2.1", both of which remain W3C Recommendations. W3C advises using the most current version rather than treating older ones as withdrawn.
 - **SC 2.5.8** — the requirement previously named two exceptions ("spacing is sufficient or the target is inline text"). The criterion defines five. Added a "The five exceptions" subsection covering Spacing, Equivalent, Inline, User Agent Control, and Essential. User Agent Control matters most on mobile: stock iOS and Android controls the author does not restyle are exempt.
 - **SC 1.4.3** — added the two missing exceptions alongside the existing disabled-text note: incidental text (decorative, not visible, or part of a picture with other significant content) and logotypes.
